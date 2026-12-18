@@ -2,12 +2,20 @@
 FROM node:20-alpine AS base
 RUN apk add --no-cache libc6-compat openssl
 
-# Dependencies
+# Dependencies (build only)
 FROM base AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY prisma ./prisma/
 RUN npm ci
+
+# Minimal Prisma CLI for runtime schema push
+FROM base AS prisma-cli
+WORKDIR /prisma-cli
+RUN npm init -y >/dev/null 2>&1 \
+    && npm install --omit=dev --no-audit --no-fund prisma@5.22.0 \
+    && npm cache clean --force \
+    && rm -rf /root/.npm
 
 # Builder
 FROM base AS builder
@@ -25,7 +33,7 @@ ENV NEXTAUTH_URL="http://localhost:3001"
 RUN npx prisma generate
 RUN npm run build
 
-# Production Runner
+# Slim Production Runner
 FROM base AS runner
 WORKDIR /app
 
@@ -37,19 +45,16 @@ ENV HOSTNAME="0.0.0.0"
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
-# Copy public assets, prisma & dependencies for entrypoint
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/package.json ./package.json
-
-# Copy standalone build
+# Copy minimal standalone build + public + prisma + slim Prisma CLI
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/prisma ./prisma
+COPY --from=prisma-cli /prisma-cli/node_modules /prisma-cli/node_modules
 
 # Copy entrypoint script
 COPY docker/entrypoint.sh /app/docker-entrypoint.sh
-RUN chmod +x /app/docker-entrypoint.sh
+RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh
 
 # Create uploads folder with write permissions
 RUN mkdir -p /app/public/uploads && chown -R nextjs:nodejs /app/public/uploads

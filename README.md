@@ -118,23 +118,60 @@
 
 ## 🚀 Quick Start with Docker
 
-### Option A: All-in-One Container (Recommended — 1 command, embedded PostgreSQL 16)
+### Option A: Docker Compose with Pre-Built Image (`anacedev/boards:latest` + `postgres:16-alpine`)
 
-Run `boards_ by anace.dev` with a single container — no external database required. All database files, uploads, and session keys persist cleanly in `/data`:
+Create a `docker-compose.yml` file with the slim app image and official PostgreSQL 16:
 
-```bash
-docker run -d \
-  --name boards \
-  --restart unless-stopped \
-  -p 3001:3000 \
-  -v boards_data:/data \
-  -e NEXTAUTH_URL=http://localhost:3001 \
-  anacedev/boards:latest
+```yaml
+services:
+  app:
+    container_name: boards-app
+    image: anacedev/boards:latest
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/boards?schema=public
+      NEXTAUTH_URL: http://localhost:3001
+      NEXTAUTH_SECRET: change-me-to-a-32-char-random-secret
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_PATH: /app/public/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - boards_uploads:/app/public/uploads
+
+  db:
+    container_name: boards-db
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: boards
+    volumes:
+      - boards_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d boards"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  boards_pgdata:
+  boards_uploads:
 ```
 
-> **Tip:** Pass `-e AUTO_SEED=true` to pre-populate sample workspaces, folders, and boards (`admin@anace.dev` / `password123`), or pass `-e DATABASE_URL=...` to connect to an external PostgreSQL instance instead of the embedded one.
+Launch the stack:
 
-### Option B: Docker Compose (Build from Source)
+```bash
+docker compose up -d
+```
+
+> **Tip:** Add `AUTO_SEED: "true"` to the `app` environment to pre-populate sample workspaces, folders, and boards (`admin@anace.dev` / `password123`).
+
+### Option B: Build from Source
 
 ```bash
 # 1. Clone the repository
