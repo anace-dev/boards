@@ -34,8 +34,20 @@ RUN npx prisma generate
 RUN npm run build
 
 # Slim Production Runner
-FROM base AS runner
+FROM node:20-alpine AS runner
 WORKDIR /app
+
+# Patch all Alpine OS packages (zlib, openssl, busybox, musl) and strip unused npm/yarn/corepack
+RUN apk update && apk upgrade --no-cache \
+    && apk add --no-cache libc6-compat openssl \
+    && rm -rf /usr/local/lib/node_modules/npm \
+              /usr/local/lib/node_modules/corepack \
+              /usr/local/bin/npm \
+              /usr/local/bin/npx \
+              /usr/local/bin/corepack \
+              /opt/yarn* \
+              /usr/local/bin/yarn \
+              /usr/local/bin/yarnpkg
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
