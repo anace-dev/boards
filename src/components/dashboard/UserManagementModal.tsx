@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import {
   UserCheck,
   UserPlus,
-  Shield,
   Trash2,
   Mail,
   Lock,
@@ -13,8 +12,17 @@ import {
   X,
   Check,
   AlertCircle,
-  Layers,
 } from "lucide-react";
+import {
+  BTN_PRIMARY,
+  BTN_GHOST,
+  INPUT_SM,
+  LABEL,
+  MODAL_BACKDROP,
+  MODAL_PANEL,
+  ALERT_ERR,
+  ALERT_OK,
+} from "@/lib/ui";
 
 interface UserManagementModalProps {
   isOpen: boolean;
@@ -116,22 +124,19 @@ export function UserManagementModal({ isOpen, onClose }: UserManagementModalProp
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+    <div className={MODAL_BACKDROP} onClick={onClose}>
       <div
-        className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl relative text-white"
+        className={`max-w-2xl p-5 ${MODAL_PANEL}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div className="flex items-start justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
-              <UserCheck className="w-5 h-5" />
-            </div>
+            <UserCheck className="w-4 h-4 text-accent shrink-0" />
             <div>
-              <h2 className="text-base font-bold text-white tracking-tight">
-                User Management
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                User Management <span className="font-mono text-zinc-400 ml-1">{users.length}</span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-500">
                 Create accounts, manage system roles, and trigger welcome emails
               </p>
             </div>
@@ -141,7 +146,7 @@ export function UserManagementModal({ isOpen, onClose }: UserManagementModalProp
             <button
               type="button"
               onClick={() => setShowCreateForm(!showCreateForm)}
-              className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className={BTN_PRIMARY}
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>{showCreateForm ? "Cancel" : "Add User"}</span>
@@ -149,7 +154,8 @@ export function UserManagementModal({ isOpen, onClose }: UserManagementModalProp
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              aria-label="Close modal"
+              className="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -157,60 +163,60 @@ export function UserManagementModal({ isOpen, onClose }: UserManagementModalProp
         </div>
 
         {error && (
-          <div className="my-3 p-3 bg-red-950/40 border border-red-800/60 rounded-xl text-red-400 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className={`mt-3 ${ALERT_ERR}`}>
+            <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="my-3 p-3 bg-emerald-950/40 border border-emerald-800/60 rounded-xl text-emerald-400 text-xs flex items-center gap-2">
-            <Check className="w-4 h-4 flex-shrink-0" />
+          <div className={`mt-3 ${ALERT_OK}`}>
+            <Check className="w-4 h-4 shrink-0" />
             <span>{successMsg}</span>
           </div>
         )}
 
-        {/* Create User Form */}
         {showCreateForm && (
-          <form onSubmit={handleCreateUser} className="my-4 p-4 bg-slate-800/70 border border-slate-700/80 rounded-xl space-y-3">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-              Create New User Account
-            </h3>
+          <form
+            onSubmit={handleCreateUser}
+            className="mt-4 p-4 bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded space-y-3"
+          >
+            <h3 className={LABEL}>Create New User Account</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">Full Name</label>
+              <div className="space-y-1">
+                <label className="block text-[11px] font-mono text-zinc-500">Full Name</label>
                 <div className="relative">
-                  <User className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
+                  <User className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2.5" />
                   <input
                     type="text"
                     required
-                    placeholder="Alex Morgan"
+                    placeholder="Full name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full pl-8 pr-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className={`${INPUT_SM} pl-8`}
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">Email Address</label>
+              <div className="space-y-1">
+                <label className="block text-[11px] font-mono text-zinc-500">Email Address</label>
                 <div className="relative">
-                  <Mail className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
+                  <Mail className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2.5" />
                   <input
                     type="email"
                     required
-                    placeholder="alex@company.com"
+                    placeholder="user@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-8 pr-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className={`${INPUT_SM} pl-8`}
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[11px] font-medium text-slate-400 mb-1">Password</label>
+              <div className="space-y-1">
+                <label className="block text-[11px] font-mono text-zinc-500">Password</label>
                 <div className="relative">
-                  <Lock className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" />
+                  <Lock className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2.5" />
                   <input
                     type="password"
                     required
@@ -218,7 +224,7 @@ export function UserManagementModal({ isOpen, onClose }: UserManagementModalProp
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-8 pr-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                    className={`${INPUT_SM} pl-8`}
                   />
                 </div>
               </div>
@@ -229,81 +235,81 @@ export function UserManagementModal({ isOpen, onClose }: UserManagementModalProp
                   id="adminToggle"
                   checked={isPlatformAdmin}
                   onChange={(e) => setIsPlatformAdmin(e.target.checked)}
-                  className="rounded border-slate-700 bg-slate-900 text-indigo-600 focus:ring-0 cursor-pointer"
+                  className="rounded border-zinc-300 dark:border-zinc-700 accent-accent cursor-pointer"
                 />
-                <label htmlFor="adminToggle" className="text-xs text-slate-300 font-medium cursor-pointer">
+                <label htmlFor="adminToggle" className="text-xs font-medium cursor-pointer">
                   Platform Administrator
                 </label>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
               <button
                 type="button"
                 onClick={() => setShowCreateForm(false)}
-                className="px-3 py-1.5 bg-slate-800 text-slate-300 rounded-lg text-xs hover:bg-slate-700 cursor-pointer"
+                className={BTN_GHOST}
               >
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-semibold cursor-pointer flex items-center gap-1.5"
-              >
-                {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
-                <span>Create & Send Welcome Email</span>
+              <button type="submit" disabled={submitting} className={BTN_PRIMARY}>
+                {submitting ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <UserPlus className="w-3.5 h-3.5" />
+                )}
+                <span>Create &amp; Send Welcome Email</span>
               </button>
             </div>
           </form>
         )}
 
-        {/* Users Table */}
         <div className="pt-4 space-y-2">
-          <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-            Registered Users ({users.length})
-          </h3>
+          <h3 className={LABEL}>Registered Users</h3>
 
           {loading ? (
-            <div className="py-8 flex flex-col items-center justify-center gap-2 text-slate-400">
-              <Loader2 className="w-5 h-5 animate-spin text-indigo-500" />
-              <span className="text-xs">Loading users...</span>
+            <div className="py-8 flex flex-col items-center justify-center gap-2 text-zinc-500">
+              <Loader2 className="w-4 h-4 animate-spin text-accent" />
+              <span className="text-xs font-mono">Loading users...</span>
             </div>
           ) : (
-            <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
+            <div className="max-h-72 overflow-y-auto divide-y divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800">
               {users.map((u) => (
                 <div
                   key={u.id}
-                  className="flex items-center justify-between p-3 bg-slate-800/40 border border-slate-800 rounded-xl text-xs hover:border-slate-700 transition-colors"
+                  className="flex items-center justify-between py-2.5 px-1 text-xs gap-2"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-indigo-600/30 text-indigo-300 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                    <div className="w-7 h-7 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 flex items-center justify-center font-mono font-semibold text-xs shrink-0">
                       {(u.name || u.email)[0].toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <p className="text-white font-medium truncate">{u.name || u.email}</p>
+                        <p className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                          {u.name || u.email}
+                        </p>
                         {u.isPlatformAdmin && (
-                          <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 uppercase tracking-wider">
-                            Admin
+                          <span className="px-1.5 py-0.2 rounded-sm text-[9px] font-mono font-semibold bg-warn/10 text-warn border border-warn/30 uppercase">
+                            ADMIN
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-400 truncate">{u.email}</p>
+                      <p className="text-[11px] font-mono text-zinc-500 truncate">{u.email}</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 text-slate-400">
-                    <div className="hidden sm:flex items-center gap-3 text-[11px]">
-                      <span>{u._count.workspaces} workspace{u._count.workspaces !== 1 ? "s" : ""}</span>
+                  <div className="flex items-center gap-3 text-zinc-500 shrink-0">
+                    <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono">
+                      <span>{u._count.workspaces} ws</span>
                       <span>•</span>
-                      <span>{u._count.createdBoards} board{u._count.createdBoards !== 1 ? "s" : ""}</span>
+                      <span>{u._count.createdBoards} boards</span>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => handleDeleteUser(u.id, u.email)}
-                      className="p-1.5 text-slate-500 hover:text-red-400 hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                      className="p-1 text-zinc-400 hover:text-bad rounded transition-colors cursor-pointer"
                       title="Delete User"
+                      aria-label="Delete User"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -314,12 +320,8 @@ export function UserManagementModal({ isOpen, onClose }: UserManagementModalProp
           )}
         </div>
 
-        <div className="mt-6 pt-4 border-t border-slate-800 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl transition-colors cursor-pointer"
-          >
+        <div className="mt-4 flex justify-end">
+          <button type="button" onClick={onClose} className={BTN_GHOST}>
             Close
           </button>
         </div>

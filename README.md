@@ -50,14 +50,35 @@
 
 ---
 
-### 5. Enterprise Governance & Platform Administration
+### 5. Global Icon & Architecture Libraries in Excalidraw
+*Preload curated and custom `.excalidrawlib` icon packages globally across all team workspaces and project boards.*
+
+![Global Libraries in Excalidraw](docs/screenshots/canvas-global-libraries-drawer.png)
+
+---
+
+### 6. Per-Workspace GitHub Repository Integration
+*Link any workspace to a GitHub repository with custom branch and directory paths (`diagrams/`). Commit boards as native `.excalidraw` files with 1 click.*
+
+![Workspace GitHub Integration](docs/screenshots/workspace-github-modal.png)
+
+---
+
+### 7. Board Import & Scene Restoration
+*Restore previously downloaded `.excalidraw` or `.json` files into workspaces or directly into an open canvas with instant auto-save.*
+
+![Import Canvas Board](docs/screenshots/import-board-modal.png)
+
+---
+
+### 8. Enterprise Governance & Platform Administration
 *Complete control panel for platform user roles, workspace analytics (including >30d inactive project detection), and storage usage.*
 
 ![Platform Users & Workspaces](docs/screenshots/settings-system-workspaces.png)
 
 ---
 
-### 6. Transactional Email Server (SMTP) Dispatcher
+### 9. Transactional Email Server (SMTP) Dispatcher
 *Built-in SMTP configuration with live connection testing, supporting Gmail App Passwords, Outlook, Amazon SES, and custom mail servers.*
 
 ![SMTP Configuration](docs/screenshots/settings-system-smtp.png)
@@ -88,7 +109,22 @@
 * **Instant DDL / Prisma Import:** Paste standard SQL `CREATE TABLE` statements or Prisma schema models, and watch ExcaliSpace parse them into native Excalidraw shapes.
 * **Pre-Built Architectural Templates:** One-click insertion of industry schemas (*SaaS RBAC*, *E-Commerce & Orders*, *Authentication & Sessions*).
 
-### 🛡️ 5. Role-Based Access Control (RBAC) & Sharing
+### 📦 5. Global Icon & Component Libraries
+* **1-Click Curated Kits:** Instant installation of native vector icon packs for *Cloud & Infrastructure* (AWS, GCP, Docker, PostgreSQL, Redis, Queues, Load Balancers) and *Software & Flowcharts* (Actors, Browsers, Mobile Apps, Security, CLI).
+* **Community Library Import:** Direct upload and restoration of `.excalidrawlib` or `.json` files downloaded from [libraries.excalidraw.com](https://libraries.excalidraw.com/).
+* **Global Sync Across Projects:** Preloaded automatically in all boards via `/api/libraries`, appearing directly in Excalidraw's native Library panel ready to be dragged onto any canvas.
+* **Granular Administration:** Manage, export, toggle active/inactive status, or delete global packages in Settings under *Boards & Libraries*.
+
+### 🐙 6. Per-Workspace GitHub Repository Integration
+* **Dedicated Git Repository per Workspace:** Connect any squad or project workspace to an isolated GitHub repository (`owner/repo`) with custom target branch (`main`) and directory path (`diagrams/`).
+* **1-Click Push from Canvas:** Commit the active board directly to GitHub from the canvas toolbar, generating `.excalidraw` vector source files with SHA tracking and commit URLs.
+* **Workspace Sync (Push & Pull):** Push all workspace diagrams to GitHub in batch, or pull and restore `.excalidraw` / `.json` files from GitHub into local workspace boards.
+
+### 📥 7. Board Import & Scene Restoration
+* **Seamless Board Upload:** Drag-and-drop previously downloaded `.excalidraw` or `.json` files in the workspace dashboard to create a restored board instantly with all vector shapes, arrows, and styles intact.
+* **Canvas Scene Replacement:** Direct import inside the open canvas, allowing designers to paste external scenes or replace active elements on demand.
+
+### 🛡️ 8. Role-Based Access Control (RBAC) & Sharing
 | Role | View Boards | Edit Boards | Create Folders / Boards | Delete Folders / Boards | Workspace Admin |
 |:---|:---:|:---:|:---:|:---:|:---:|
 | **OWNER** | ✅ | ✅ | ✅ | ✅ | ✅ |

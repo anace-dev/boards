@@ -15,20 +15,23 @@ enum Role {
 }
 
 model User {
-  id              String            @id @default(uuid())
-  email           String            @unique
-  name            String?
-  passwordHash    String
-  isPlatformAdmin Boolean           @default(false)
-  lastLoginAt     DateTime?
-  accentColor     String?           @default("#4f46e5")
-  preferredTheme  String?           @default("dark")
-  workspaces      WorkspaceMember[]
-  createdBoards   Board[]
-  boardShares     BoardShare[]
-  sentInvitations Invitation[]      @relation("SentInvitations")
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  id                String            @id @default(uuid())
+  email             String            @unique
+  name              String?
+  passwordHash      String?
+  isPlatformAdmin   Boolean           @default(false)
+  lastLoginAt       DateTime?
+  accentColor       String?           @default("#C2410C")
+  preferredTheme    String?           @default("dark")
+  githubAccountId   String?           @unique
+  githubUsername    String?
+  githubAccessToken String?
+  workspaces        WorkspaceMember[]
+  createdBoards     Board[]
+  boardShares       BoardShare[]
+  sentInvitations   Invitation[]      @relation("SentInvitations")
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 }
 
 model Workspace {
@@ -39,6 +42,15 @@ model Workspace {
   folders     Folder[]
   boards      Board[]
   invitations Invitation[]
+
+  // GitHub Repository Integration
+  githubRepo      String?
+  githubToken     String?
+  githubBranch    String?          @default("main")
+  githubPath      String?          @default("diagrams")
+  githubAutoSync  Boolean          @default(false)
+  githubLastSync  DateTime?
+
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
 }
@@ -93,6 +105,10 @@ model Board {
   appState     Json         @default("{}")
   files        Json         @default("{}")
 
+  // GitHub Sync Metadata
+  githubFileSha  String?
+  githubLastSync DateTime?
+
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
@@ -136,15 +152,43 @@ model Invitation {
 }
 
 model SystemSetting {
-  id              String   @id @default("global")
-  smtpHost        String?
-  smtpPort        Int?     @default(587)
-  smtpUser        String?
-  smtpPassword    String?
-  smtpSecure      Boolean  @default(false)
-  smtpFrom        String?
-  globalLibraries Json     @default("[]")
-  defaultGridMode Boolean  @default(false)
-  defaultTheme    String   @default("dark")
-  updatedAt       DateTime @updatedAt
+  id                    String   @id @default("global")
+  setupCompleted        Boolean  @default(false)
+  smtpHost              String?
+  smtpPort              Int?     @default(587)
+  smtpUser              String?
+  smtpPassword          String?
+  smtpSecure            Boolean  @default(false)
+  smtpFrom              String?
+  notifyWelcomeEmail    Boolean  @default(true)
+  notifyWorkspaceInvite Boolean  @default(true)
+  notifyBoardShare      Boolean  @default(true)
+  notifyPasswordReset   Boolean  @default(true)
+  globalLibraries       Json     @default("[]")
+  defaultGridMode       Boolean  @default(false)
+  defaultTheme          String   @default("dark")
+  githubOAuthEnabled    Boolean  @default(false)
+  githubClientId        String?
+  githubClientSecret    String?
+  googleOAuthEnabled    Boolean  @default(false)
+  googleClientId        String?
+  googleClientSecret    String?
+  brandName             String   @default("boards")
+  brandSubtitle         String?  @default("by anace.dev")
+  brandTagline          String?  @default("Self-hosted engineering canvas workspace")
+  updatedAt             DateTime @updatedAt
+}
+
+model EmailNotificationLog {
+  id           String   @id @default(uuid())
+  eventType    String
+  recipient    String
+  subject      String
+  status       String   // SENT | SIMULATED | FAILED | SKIPPED
+  errorMessage String?
+  createdAt    DateTime @default(now())
+
+  @@index([eventType])
+  @@index([status])
+  @@index([createdAt])
 }

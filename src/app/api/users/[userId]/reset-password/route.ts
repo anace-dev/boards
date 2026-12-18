@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, hashPassword } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { sendPasswordResetEmail } from "@/lib/email";
 
 export async function POST(
   req: Request,
@@ -32,10 +33,16 @@ export async function POST(
 
     const passwordHash = await hashPassword(newPassword);
 
-    await db.user.update({
+    const updatedUser = await db.user.update({
       where: { id: params.userId },
       data: { passwordHash },
+      select: { email: true, name: true },
     });
+
+    sendPasswordResetEmail({
+      to: updatedUser.email,
+      name: updatedUser.name,
+    }).catch((err) => console.error("Failed to send password reset email:", err));
 
     return NextResponse.json({ success: true, message: "Password updated successfully" });
   } catch (error: any) {

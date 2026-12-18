@@ -49,7 +49,7 @@ export async function PATCH(req: Request) {
       updateData.name = body.name ? body.name.trim() : null;
     }
     if (body.accentColor !== undefined) {
-      updateData.accentColor = body.accentColor || "#4f46e5";
+      updateData.accentColor = body.accentColor || "#C2410C";
     }
     if (body.preferredTheme !== undefined) {
       updateData.preferredTheme = body.preferredTheme || "dark";
@@ -64,13 +64,6 @@ export async function PATCH(req: Request) {
         );
       }
 
-      if (!body.currentPassword) {
-        return NextResponse.json(
-          { error: "Current password is required to change password" },
-          { status: 400 }
-        );
-      }
-
       const existingUser = await db.user.findUnique({
         where: { id: currentUser.id },
       });
@@ -79,9 +72,17 @@ export async function PATCH(req: Request) {
         return NextResponse.json({ error: "User not found" }, { status: 404 });
       }
 
-      const isMatch = await comparePassword(body.currentPassword, existingUser.passwordHash);
-      if (!isMatch) {
-        return NextResponse.json({ error: "Current password is incorrect" }, { status: 400 });
+      if (existingUser.passwordHash) {
+        if (!body.currentPassword) {
+          return NextResponse.json(
+            { error: "Current password is required to change password" },
+            { status: 400 }
+          );
+        }
+        const isMatch = await comparePassword(body.currentPassword, existingUser.passwordHash);
+        if (!isMatch) {
+          return NextResponse.json({ error: "Current password is incorrect" }, { status: 400 });
+        }
       }
 
       updateData.passwordHash = await hashPassword(body.newPassword);

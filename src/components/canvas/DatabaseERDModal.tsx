@@ -273,22 +273,23 @@ CREATE TABLE orders (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
+      onClick={onClose}
+    >
       <div
-        className="w-full max-w-3xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh] text-white overflow-hidden"
+        className="w-full max-w-3xl bg-[#1C1B19] border border-zinc-700 rounded-lg shadow-2xl flex flex-col max-h-[90vh] text-zinc-100 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-slate-800">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
-              <Database className="w-5 h-5" />
-            </div>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+          <div className="flex items-center gap-2.5">
+            <Database className="w-4 h-4 text-accent shrink-0" />
             <div>
-              <h2 className="text-base font-bold text-white tracking-tight">
+              <h2 className="text-sm font-semibold text-zinc-50 tracking-tight">
                 Database ERD (Entity-Relationship Diagram)
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-zinc-400">
                 Build native database entities and relational models
               </p>
             </div>
@@ -296,60 +297,61 @@ CREATE TABLE orders (
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label="Close modal"
+            className="p-1 rounded text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex border-b border-slate-800 bg-slate-950/40 px-4">
+        <div className="flex border-b border-zinc-800 bg-[#141312] px-4 overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab("builder")}
-            className={`px-4 py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-colors cursor-pointer ${
+            className={`px-3.5 py-2.5 text-xs font-medium flex items-center gap-1.5 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === "builder"
-                ? "border-indigo-500 text-indigo-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-accent text-accent"
+                : "border-transparent text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <Table2 className="w-4 h-4" />
+            <Table2 className="w-3.5 h-3.5" />
             <span>Create Table</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("templates")}
-            className={`px-4 py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-colors cursor-pointer ${
+            className={`px-3.5 py-2.5 text-xs font-medium flex items-center gap-1.5 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === "templates"
-                ? "border-indigo-500 text-indigo-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-accent text-accent"
+                : "border-transparent text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <Layers className="w-4 h-4" />
+            <Layers className="w-3.5 h-3.5" />
             <span>Templates</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("import")}
-            className={`px-4 py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-colors cursor-pointer ${
+            className={`px-3.5 py-2.5 text-xs font-medium flex items-center gap-1.5 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === "import"
-                ? "border-indigo-500 text-indigo-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-accent text-accent"
+                : "border-transparent text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <Code2 className="w-4 h-4" />
+            <Code2 className="w-3.5 h-3.5" />
             <span>Import DDL / Prisma</span>
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("relation")}
-            className={`px-4 py-3 text-xs font-semibold flex items-center gap-2 border-b-2 transition-colors cursor-pointer ${
+            className={`px-3.5 py-2.5 text-xs font-medium flex items-center gap-1.5 border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
               activeTab === "relation"
-                ? "border-indigo-500 text-indigo-400"
-                : "border-transparent text-slate-400 hover:text-slate-200"
+                ? "border-accent text-accent"
+                : "border-transparent text-zinc-400 hover:text-zinc-100"
             }`}
           >
-            <Link2 className="w-4 h-4" />
+            <Link2 className="w-3.5 h-3.5" />
             <span>Connect Relation</span>
           </button>
         </div>
@@ -720,9 +722,9 @@ CREATE TABLE orders (
             <button
               type="button"
               onClick={handleInsertCustomTable}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-accent hover:bg-accent-strong text-accent-ink text-xs font-semibold rounded-md transition-colors cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
               <span>Insert Table into Canvas</span>
             </button>
           )}
@@ -731,9 +733,9 @@ CREATE TABLE orders (
             <button
               type="button"
               onClick={handleInsertTemplate}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-accent hover:bg-accent-strong text-accent-ink text-xs font-semibold rounded-md transition-colors cursor-pointer"
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-3.5 h-3.5" />
               <span>Insert Full Template</span>
             </button>
           )}
@@ -742,9 +744,9 @@ CREATE TABLE orders (
             <button
               type="button"
               onClick={handleImportSchema}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-accent hover:bg-accent-strong text-accent-ink text-xs font-semibold rounded-md transition-colors cursor-pointer"
             >
-              <Code2 className="w-4 h-4" />
+              <Code2 className="w-3.5 h-3.5" />
               <span>Convert and Insert into Canvas</span>
             </button>
           )}
@@ -753,9 +755,9 @@ CREATE TABLE orders (
             <button
               type="button"
               onClick={handleInsertRelationshipArrow}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-accent hover:bg-accent-strong text-accent-ink text-xs font-semibold rounded-md transition-colors cursor-pointer"
             >
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-3.5 h-3.5" />
               <span>Insert Relationship Arrow</span>
             </button>
           )}

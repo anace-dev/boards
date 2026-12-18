@@ -9,6 +9,8 @@ declare module "next-auth" {
       isPlatformAdmin?: boolean;
       accentColor?: string | null;
       preferredTheme?: string | null;
+      githubConnected?: boolean;
+      githubUsername?: string | null;
     } & DefaultSession["user"];
   }
 
@@ -19,6 +21,8 @@ declare module "next-auth" {
     isPlatformAdmin?: boolean;
     accentColor?: string | null;
     preferredTheme?: string | null;
+    githubConnected?: boolean;
+    githubUsername?: string | null;
   }
 }
 
@@ -30,5 +34,7 @@ declare module "next-auth/jwt" {
     isPlatformAdmin?: boolean;
     accentColor?: string | null;
     preferredTheme?: string | null;
+    githubConnected?: boolean;
+    githubUsername?: string | null;
   }
 }

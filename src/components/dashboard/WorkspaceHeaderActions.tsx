@@ -1,15 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
-import { Users, Plus } from "lucide-react";
+import { Users, Upload, Github } from "lucide-react";
 import { CreateBoardModal } from "./CreateBoardModal";
 import { ManageTeamModal } from "./ManageTeamModal";
+import { ImportBoardModal } from "./ImportBoardModal";
+import { WorkspaceGitHubModal } from "./WorkspaceGitHubModal";
+import { BTN_GHOST } from "@/lib/ui";
 
 interface WorkspaceHeaderActionsProps {
   workspaceId: string;
   workspaceName: string;
   userRole: string;
   folders: Array<{ id: string; name: string }>;
+  githubOAuthEnabled?: boolean;
 }
 
 export function WorkspaceHeaderActions({
@@ -17,20 +21,51 @@ export function WorkspaceHeaderActions({
   workspaceName,
   userRole,
   folders,
+  githubOAuthEnabled = false,
 }: WorkspaceHeaderActionsProps) {
   const [showTeamModal, setShowTeamModal] = useState(false);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [showGitHubModal, setShowGitHubModal] = useState(false);
   const canEdit = userRole !== "VIEWER";
 
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex flex-wrap items-center gap-2">
       <button
         type="button"
         onClick={() => setShowTeamModal(true)}
-        className="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700/80 flex items-center gap-2 transition-all cursor-pointer shadow-sm"
+        className={BTN_GHOST}
+        title="Workspace Team & Members"
       >
-        <Users className="w-3.5 h-3.5 text-emerald-400" />
-        <span>Team & Members</span>
+        <Users className="w-3.5 h-3.5 text-zinc-400" />
+        <span>Team</span>
       </button>
+
+      <button
+        type="button"
+        onClick={() => githubOAuthEnabled && setShowGitHubModal(true)}
+        disabled={!githubOAuthEnabled}
+        className={BTN_GHOST}
+        title={
+          githubOAuthEnabled
+            ? "GitHub Repository Sync"
+            : "GitHub Sync disabled — enable GitHub OAuth in Admin Settings → OAuth & SSO"
+        }
+      >
+        <Github className="w-3.5 h-3.5 text-zinc-400" />
+        <span>GitHub</span>
+      </button>
+
+      {canEdit && (
+        <button
+          type="button"
+          onClick={() => setShowImportModal(true)}
+          className={BTN_GHOST}
+          title="Import .excalidraw or .json board"
+        >
+          <Upload className="w-3.5 h-3.5 text-accent" />
+          <span>Import Board</span>
+        </button>
+      )}
 
       {canEdit && (
         <CreateBoardModal
@@ -46,6 +81,21 @@ export function WorkspaceHeaderActions({
         isOpen={showTeamModal}
         onClose={() => setShowTeamModal(false)}
         currentUserRole={userRole}
+      />
+
+      <ImportBoardModal
+        workspaceId={workspaceId}
+        folders={folders}
+        isOpen={showImportModal}
+        onClose={() => setShowImportModal(false)}
+      />
+
+      <WorkspaceGitHubModal
+        workspaceId={workspaceId}
+        workspaceName={workspaceName}
+        isOpen={showGitHubModal}
+        onClose={() => setShowGitHubModal(false)}
+        userRole={userRole}
       />
     </div>
   );

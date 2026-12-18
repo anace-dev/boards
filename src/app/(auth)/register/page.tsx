@@ -4,10 +4,15 @@ import React, { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Layout, UserPlus, Sparkles, AlertCircle, ArrowLeft } from "lucide-react";
+import { UserPlus, AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { useBrand } from "@/components/providers/BrandingProvider";
+import { CARD, LABEL, INPUT, BTN_PRIMARY, ALERT_ERR } from "@/lib/ui";
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { fullName } = useBrand();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,7 +44,6 @@ export default function RegisterPage() {
         throw new Error(data.error || "Failed to register account");
       }
 
-      // Auto sign in on successful register
       const signInRes = await signIn("credentials", {
         redirect: false,
         email,
@@ -60,110 +64,130 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 p-4">
-      <div className="w-full max-w-md bg-slate-900/80 backdrop-blur-md border border-slate-700/60 rounded-2xl p-8 shadow-2xl shadow-indigo-950/50">
-        <div className="flex flex-col items-center mb-8">
-          <div className="w-14 h-14 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 mb-3">
-            <Layout className="w-7 h-7" />
+    <div className="min-h-screen flex flex-col bg-[#F4F3EF] dark:bg-[#141312] text-zinc-900 dark:text-zinc-100">
+      {/* Minimal 48px Header */}
+      <header className="h-12 border-b border-zinc-200 dark:border-zinc-800 px-4 flex items-center justify-between">
+        <BrandLogo />
+        <ThemeToggle />
+      </header>
+
+      {/* Main Centered Form */}
+      <main className="flex-1 flex items-center justify-center p-4">
+        <div className={`w-full max-w-sm p-6 sm:p-7 ${CARD}`}>
+          <div className="mb-6 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+              ~ / auth / register
+            </p>
+            <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 mt-1">
+              Create an account
+            </h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+              Start collaborating on infinite canvas boards
+            </p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-            Create an Account <Sparkles className="w-4 h-4 text-indigo-400" />
-          </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Start collaborating on infinite canvas boards
-          </p>
+
+          {error && (
+            <div className={`mb-4 ${ALERT_ERR}`}>
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-3.5">
+            <div className="space-y-1.5">
+              <label htmlFor="name" className={`block ${LABEL}`}>
+                Full Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your full name"
+                className={INPUT}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="email" className={`block ${LABEL}`}>
+                Email Address
+              </label>
+              <input
+                id="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@company.com"
+                className={INPUT}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="password" className={`block ${LABEL}`}>
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className={INPUT}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="confirmPassword" className={`block ${LABEL}`}>
+                Confirm Password
+              </label>
+              <input
+                id="confirmPassword"
+                type="password"
+                required
+                minLength={6}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="••••••••"
+                className={INPUT}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className={`w-full h-9 mt-2 ${BTN_PRIMARY}`}
+            >
+              {loading ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <UserPlus className="w-3.5 h-3.5" />
+              )}
+              <span>Create Account</span>
+            </button>
+          </form>
+
+          <div className="mt-5 pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs text-zinc-500">
+            <span>Already have an account?</span>
+            <Link
+              href="/login"
+              className="text-accent hover:text-accent-strong font-medium inline-flex items-center gap-1 transition-colors"
+            >
+              <ArrowLeft className="w-3 h-3" />
+              <span>Sign in</span>
+            </Link>
+          </div>
         </div>
+      </main>
 
-        {error && (
-          <div className="mb-6 p-3 rounded-lg bg-red-500/10 border border-red-500/30 flex items-center gap-3 text-red-400 text-sm">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Full Name
-            </label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Alex Smith"
-              className="w-full px-4 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Email Address
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="alex@company.com"
-              className="w-full px-4 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Password
-            </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-4 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Confirm Password
-            </label>
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-4 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full mt-2 py-3 px-4 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-medium rounded-xl shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-          >
-            {loading ? (
-              <span className="inline-block animate-spin mr-2">◷</span>
-            ) : (
-              <UserPlus className="w-4 h-4" />
-            )}
-            Create Account
-          </button>
-        </form>
-
-        <div className="mt-6 pt-6 border-t border-slate-800 text-center text-sm text-slate-400">
-          Already have an account?{" "}
-          <Link
-            href="/login"
-            className="text-indigo-400 hover:text-indigo-300 font-semibold inline-flex items-center gap-1 ml-1"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Back to Login
-          </Link>
-        </div>
-      </div>
+      {/* Minimal 40px Footer */}
+      <footer className="h-10 border-t border-zinc-200 dark:border-zinc-800 px-4 flex items-center justify-between text-xs text-zinc-500 font-mono">
+        <span>{fullName}</span>
+        <span>self-hosted</span>
+      </footer>
     </div>
   );
 }

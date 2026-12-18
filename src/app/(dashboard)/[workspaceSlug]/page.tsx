@@ -1,18 +1,12 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
+import { getOAuthConfig } from "@/lib/oauth-config";
 import { db } from "@/lib/db";
 import { BoardCard } from "@/components/dashboard/BoardCard";
 import { CreateBoardModal } from "@/components/dashboard/CreateBoardModal";
 import { WorkspaceHeaderActions } from "@/components/dashboard/WorkspaceHeaderActions";
-import {
-  Folder as FolderIcon,
-  Layout,
-  Plus,
-  Clock,
-  Sparkles,
-  Layers,
-} from "lucide-react";
+import { Folder as FolderIcon, Layout, Layers } from "lucide-react";
 
 interface PageProps {
   params: {
@@ -38,7 +32,6 @@ export default async function WorkspaceDashboardPage({ params }: PageProps) {
   const userRole = workspace.members[0].role;
   const canEdit = userRole !== "VIEWER";
 
-  // Fetch all boards in this workspace
   const boards = await db.board.findMany({
     where: { workspaceId: workspace.id },
     include: {
@@ -48,7 +41,6 @@ export default async function WorkspaceDashboardPage({ params }: PageProps) {
     orderBy: { updatedAt: "desc" },
   });
 
-  // Fetch root folders
   const folders = await db.folder.findMany({
     where: { workspaceId: workspace.id, parentId: null },
     include: {
@@ -59,27 +51,33 @@ export default async function WorkspaceDashboardPage({ params }: PageProps) {
     orderBy: { name: "asc" },
   });
 
-  const allFoldersForSelect = await db.folder.findMany({
-    where: { workspaceId: workspace.id },
-    select: { id: true, name: true },
-    orderBy: { name: "asc" },
-  });
+  const [allFoldersForSelect, oauthConfig] = await Promise.all([
+    db.folder.findMany({
+      where: { workspaceId: workspace.id },
+      select: { id: true, name: true },
+      orderBy: { name: "asc" },
+    }),
+    getOAuthConfig(),
+  ]);
 
   return (
-    <div className="flex-1 p-8 max-w-7xl mx-auto w-full space-y-8">
-      {/* Header section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-white tracking-tight">
+    <div className="w-full space-y-8">
+      {/* Header Section */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="min-w-0">
+          <p className="text-xs font-mono text-zinc-500">
+            ~ / {workspace.slug}
+          </p>
+          <div className="flex items-center gap-2.5 mt-1">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 truncate">
               {workspace.name}
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-wider">
+            <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold bg-accent/10 text-accent border border-accent/30 uppercase">
               {userRole}
             </span>
           </div>
-          <p className="text-sm text-slate-400 mt-1">
-            Browse and organize all your infinite visual canvases
+          <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1">
+            Browse and organize your infinite visual canvases and architecture diagrams.
           </p>
         </div>
 
@@ -88,34 +86,36 @@ export default async function WorkspaceDashboardPage({ params }: PageProps) {
           workspaceName={workspace.name}
           userRole={userRole}
           folders={allFoldersForSelect}
+          githubOAuthEnabled={oauthConfig.github.enabled}
         />
       </div>
 
-      {/* Folders Overview (if any exist) */}
+      {/* Folders Section */}
       {folders.length > 0 && (
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-              <FolderIcon className="w-4 h-4 text-indigo-400" />
-              Folders ({folders.length})
+          <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
+            <h2 className="text-[11px] font-mono font-semibold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
+              <FolderIcon className="w-3.5 h-3.5 text-accent" />
+              <span>Folders</span>
+              <span className="text-zinc-400">{folders.length}</span>
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
             {folders.map((folder) => (
               <Link
                 key={folder.id}
                 href={`/${workspace.slug}/folder/${folder.id}`}
-                className="group p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-800/60 transition-all flex items-center gap-3"
+                className="group p-3 rounded-lg bg-white dark:bg-[#1C1B19] border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors flex items-center gap-2.5 min-w-0"
               >
-                <div className="w-9 h-9 rounded-lg bg-indigo-500/10 text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center transition-colors flex-shrink-0">
-                  <FolderIcon className="w-4 h-4" />
+                <div className="w-7 h-7 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 group-hover:text-accent flex items-center justify-center transition-colors shrink-0">
+                  <FolderIcon className="w-3.5 h-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-200 group-hover:text-white truncate">
+                  <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 group-hover:text-accent truncate transition-colors">
                     {folder.name}
                   </p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] font-mono text-zinc-500">
                     {folder._count.boards} board{folder._count.boards !== 1 ? "s" : ""}
                   </p>
                 </div>
@@ -127,24 +127,24 @@ export default async function WorkspaceDashboardPage({ params }: PageProps) {
 
       {/* Boards Section */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
-            <Layers className="w-4 h-4 text-indigo-400" />
-            All Boards ({boards.length})
+        <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
+          <h2 className="text-[11px] font-mono font-semibold text-zinc-500 uppercase tracking-wider flex items-center gap-2">
+            <Layers className="w-3.5 h-3.5 text-accent" />
+            <span>All Boards</span>
+            <span className="text-zinc-400">{boards.length}</span>
           </h2>
         </div>
 
         {boards.length === 0 ? (
-          <div className="p-12 text-center rounded-2xl border-2 border-dashed border-slate-800 bg-slate-900/40">
-            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-400">
-              <Layout className="w-7 h-7" />
+          <div className="p-10 text-center rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-800 bg-white/50 dark:bg-[#1C1B19]/50">
+            <div className="w-10 h-10 mx-auto mb-3 rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#1C1B19] flex items-center justify-center text-accent">
+              <Layout className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-semibold text-white mb-1">
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
               No boards created yet
             </h3>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto mb-5">
-              Create your first Excalidraw board in this workspace to start diagramming,
-              sketching and collaborating.
+            <p className="text-xs text-zinc-500 max-w-sm mx-auto mb-4">
+              Create your first Excalidraw board in this workspace to start diagramming and collaborating.
             </p>
             {canEdit && (
               <CreateBoardModal
@@ -155,7 +155,7 @@ export default async function WorkspaceDashboardPage({ params }: PageProps) {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
             {boards.map((board) => (
               <BoardCard
                 key={board.id}

@@ -1,6 +1,15 @@
 import NextAuth from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { NextRequest } from "next/server";
+import { getAuthOptions } from "@/lib/auth";
 
-const handler = NextAuth(authOptions);
+export const dynamic = "force-dynamic";
 
-export { handler as GET, handler as POST };
+async function handleAuth(
+  req: NextRequest,
+  context: { params: { nextauth: string[] } }
+) {
+  const options = await getAuthOptions();
+  return NextAuth(req, context, options);
+}
+
+export { handleAuth as GET, handleAuth as POST };

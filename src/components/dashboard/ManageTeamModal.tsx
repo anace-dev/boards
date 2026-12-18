@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import {
   Users,
   UserPlus,
-  Shield,
   Trash2,
   Mail,
   Loader2,
@@ -12,6 +11,17 @@ import {
   Check,
   AlertCircle,
 } from "lucide-react";
+import {
+  BTN_PRIMARY,
+  BTN_GHOST,
+  INPUT_SM,
+  SELECT,
+  LABEL,
+  MODAL_BACKDROP,
+  MODAL_PANEL,
+  ALERT_ERR,
+  ALERT_OK,
+} from "@/lib/ui";
 
 interface ManageTeamModalProps {
   workspaceId: string;
@@ -138,133 +148,125 @@ export function ManageTeamModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+    <div className={MODAL_BACKDROP} onClick={onClose}>
       <div
-        className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl relative text-white"
+        className={`max-w-lg p-5 ${MODAL_PANEL}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div className="flex items-start justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
-              <Users className="w-5 h-5" />
-            </div>
+            <Users className="w-4 h-4 text-accent shrink-0" />
             <div>
-              <h2 className="text-base font-bold text-white tracking-tight">
-                Team & Members ({members.length})
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+                Team &amp; Members <span className="font-mono text-zinc-400 ml-1">{members.length}</span>
               </h2>
-              <p className="text-xs text-slate-400">
-                Manage who has access to {workspaceName} and assign roles
+              <p className="text-xs text-zinc-500">
+                Manage access and roles for {workspaceName}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label="Close modal"
+            className="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {error && (
-          <div className="my-3 p-3 bg-red-950/40 border border-red-800/60 rounded-xl text-red-400 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className={`mt-3 ${ALERT_ERR}`}>
+            <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="my-3 p-3 bg-emerald-950/40 border border-emerald-800/60 rounded-xl text-emerald-400 text-xs flex items-center gap-2">
-            <Check className="w-4 h-4 flex-shrink-0" />
+          <div className={`mt-3 ${ALERT_OK}`}>
+            <Check className="w-4 h-4 shrink-0" />
             <span>{successMsg}</span>
           </div>
         )}
 
-        {/* Invite Member Input */}
         {canManage && (
           <form onSubmit={handleInvite} className="pt-4 space-y-2">
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              Add Team Member
-            </label>
+            <label className={`block ${LABEL}`}>Add Team Member</label>
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
-                <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                <Mail className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2.5" />
                 <input
                   type="email"
                   required
                   placeholder="member@company.com"
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className={`${INPUT_SM} pl-8`}
                 />
               </div>
               <select
                 value={roleInput}
                 onChange={(e) => setRoleInput(e.target.value)}
-                className="px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none"
+                className={SELECT}
               >
-                <option value="ADMIN">Admin</option>
-                <option value="EDITOR">Editor</option>
-                <option value="VIEWER">Viewer</option>
+                <option value="ADMIN">ADMIN</option>
+                <option value="EDITOR">EDITOR</option>
+                <option value="VIEWER">VIEWER</option>
               </select>
-              <button
-                type="submit"
-                disabled={inviting}
-                className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
-              >
-                {inviting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
-                <span>Add Member</span>
+              <button type="submit" disabled={inviting} className={`h-8 ${BTN_PRIMARY}`}>
+                {inviting ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <UserPlus className="w-3.5 h-3.5" />
+                )}
+                <span>Add</span>
               </button>
             </div>
           </form>
         )}
 
-        {/* Members List */}
-        <div className="pt-5 space-y-3">
-          <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-            Workspace Members
-          </h3>
+        <div className="pt-4 space-y-2">
+          <h3 className={LABEL}>Workspace Members</h3>
 
           {loading ? (
-            <div className="py-8 flex flex-col items-center justify-center gap-2 text-slate-400">
-              <Loader2 className="w-5 h-5 animate-spin text-indigo-500" />
-              <span className="text-xs">Loading members...</span>
+            <div className="py-8 flex flex-col items-center justify-center gap-2 text-zinc-500">
+              <Loader2 className="w-4 h-4 animate-spin text-accent" />
+              <span className="text-xs font-mono">Loading members...</span>
             </div>
           ) : (
-            <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
+            <div className="max-h-60 overflow-y-auto divide-y divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800">
               {members.map((member) => (
                 <div
                   key={member.id}
-                  className="flex items-center justify-between p-3 bg-slate-800/50 border border-slate-800 rounded-xl text-xs"
+                  className="flex items-center justify-between py-2.5 px-1 text-xs gap-2"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-indigo-600/30 text-indigo-300 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                    <div className="w-7 h-7 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 flex items-center justify-center font-mono font-semibold text-xs shrink-0">
                       {(member.user?.name || member.user?.email || "U")[0].toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-white font-medium truncate">
+                      <p className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
                         {member.user?.name || member.user?.email}
                       </p>
-                      <p className="text-[11px] text-slate-400 truncate">
+                      <p className="text-[11px] font-mono text-zinc-500 truncate">
                         {member.user?.email}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     {canManage && member.role !== "OWNER" ? (
                       <select
                         value={member.role}
                         onChange={(e) => handleRoleChange(member.id, e.target.value)}
-                        className="px-2 py-1 bg-slate-800 border border-slate-700 rounded-lg text-xs text-white focus:outline-none"
+                        className={SELECT}
                       >
                         <option value="ADMIN">ADMIN</option>
                         <option value="EDITOR">EDITOR</option>
                         <option value="VIEWER">VIEWER</option>
                       </select>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-wider">
+                      <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold bg-accent/10 text-accent border border-accent/30 uppercase">
                         {member.role}
                       </span>
                     )}
@@ -273,8 +275,9 @@ export function ManageTeamModal({
                       <button
                         type="button"
                         onClick={() => handleRemoveMember(member.id, member.user?.email)}
-                        className="p-1 text-slate-500 hover:text-red-400 rounded transition-colors cursor-pointer"
+                        className="p-1 text-zinc-400 hover:text-bad rounded transition-colors cursor-pointer"
                         title="Remove Member"
+                        aria-label="Remove Member"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -286,12 +289,8 @@ export function ManageTeamModal({
           )}
         </div>
 
-        <div className="mt-6 pt-4 border-t border-slate-800 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl transition-colors cursor-pointer"
-          >
+        <div className="mt-4 flex justify-end">
+          <button type="button" onClick={onClose} className={BTN_GHOST}>
             Close
           </button>
         </div>

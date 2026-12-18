@@ -13,10 +13,15 @@ import {
   Folder,
   Shield,
   Edit2,
-  Globe,
   Database,
+  Library,
+  Upload,
+  Github,
 } from "lucide-react";
+import { parseBoardFile } from "@/lib/board-importer";
 import { ShareBoardModal } from "./ShareBoardModal";
+import { ThemeToggle } from "../ui/ThemeToggle";
+import { BTN_PRIMARY, BTN_GHOST } from "@/lib/ui";
 
 export type SaveStatus = "saved" | "saving" | "unsaved" | "error";
 
@@ -40,6 +45,8 @@ interface CanvasHeaderProps {
   onExport?: (format: "png" | "svg" | "json") => void;
   onTitleChange?: (newTitle: string) => void;
   onOpenERDModal?: () => void;
+  onOpenLibraries?: () => void;
+  onImportScene?: (elements: any[], appState?: any, files?: any) => void;
 }
 
 export function CanvasHeader({
@@ -50,12 +57,62 @@ export function CanvasHeader({
   onExport,
   onTitleChange,
   onOpenERDModal,
+  onOpenLibraries,
+  onImportScene,
 }: CanvasHeaderProps) {
   const router = useRouter();
   const [title, setTitle] = useState(board.title);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [pushingToGithub, setPushingToGithub] = useState(false);
+  const [githubStatus, setGithubStatus] = useState<string | null>(null);
+  const [githubOAuthEnabled, setGithubOAuthEnabled] = useState(false);
+  const importFileInputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    fetch("/api/auth/providers-status")
+      .then((res) => res.json())
+      .then((data) => setGithubOAuthEnabled(Boolean(data?.github)))
+      .catch(() => {});
+  }, []);
+
+  const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseBoardFile(text, file.name);
+      onImportScene?.(parsed.elements, parsed.appState, parsed.files);
+      if (parsed.title && parsed.title !== "Imported Board") {
+        setTitle(parsed.title);
+      }
+    } catch (err: any) {
+      alert(err?.message || "Failed to parse board file");
+    } finally {
+      e.target.value = "";
+    }
+  };
+
+  const handlePushToGithub = async () => {
+    setPushingToGithub(true);
+    setGithubStatus(null);
+    try {
+      const res = await fetch(`/api/boards/${board.id}/github/push`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to commit board to GitHub");
+      }
+      setGithubStatus("Committed");
+      setTimeout(() => setGithubStatus(null), 3500);
+    } catch (err: any) {
+      alert(err?.message || "Error pushing board to GitHub");
+    } finally {
+      setPushingToGithub(false);
+    }
+  };
 
   const handleTitleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -88,168 +145,224 @@ export function CanvasHeader({
     : `/${board.workspace.slug}`;
 
   return (
-    <header className="h-14 bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between select-none z-30 relative text-white">
-      {/* Left: Navigation and Breadcrumb */}
-      <div className="flex items-center gap-3">
+    <header className="h-12 bg-[#F4F3EF] dark:bg-[#141312] border-b border-zinc-200 dark:border-zinc-800 px-3 flex items-center justify-between select-none z-40 relative text-zinc-900 dark:text-zinc-100 gap-2">
+      {/* Left: Navigation & Terminal Breadcrumb */}
+      <div className="flex items-center gap-2 min-w-0">
         <Link
           href={backUrl}
-          className="p-1.5 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-colors flex items-center gap-1 text-xs"
+          className="px-2 py-1 rounded hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors flex items-center gap-1 text-xs font-mono shrink-0"
           title="Back to Dashboard"
         >
-          <ChevronLeft className="w-4 h-4" />
-          <span className="hidden sm:inline font-medium">Dashboard</span>
+          <ChevronLeft className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">~ / {board.workspace.slug}</span>
         </Link>
 
-        <div className="h-4 w-px bg-slate-800 hidden sm:block" />
-
-        {/* Title & Folder Badge */}
-        <div className="flex items-center gap-2">
-          {board.folder && (
-            <div className="hidden md:flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700/60 text-slate-300 text-xs">
-              <Folder className="w-3 h-3 text-indigo-400" />
-              <span className="truncate max-w-[100px]">{board.folder.name}</span>
-            </div>
-          )}
-
-          {isEditingTitle && canEdit ? (
-            <form onSubmit={handleTitleSubmit} className="flex items-center">
-              <input
-                type="text"
-                autoFocus
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                onBlur={() => handleTitleSubmit()}
-                className="px-2 py-1 bg-slate-800 border border-indigo-500 rounded-lg text-sm font-semibold text-white focus:outline-none"
-              />
-            </form>
-          ) : (
-            <button
-              type="button"
-              disabled={!canEdit}
-              onClick={() => canEdit && setIsEditingTitle(true)}
-              className="flex items-center gap-1.5 group px-2 py-1 rounded-lg hover:bg-slate-800 transition-colors text-left cursor-pointer"
+        {board.folder && (
+          <>
+            <span className="text-zinc-400 font-mono text-xs hidden md:inline">/</span>
+            <Link
+              href={`/${board.workspace.slug}/folder/${board.folder.id}`}
+              className="hidden md:inline-flex items-center gap-1 text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors truncate max-w-[120px]"
             >
-              <h1 className="text-sm font-bold text-white tracking-tight truncate max-w-[200px] sm:max-w-xs">
-                {title}
-              </h1>
-              {canEdit && (
-                <Edit2 className="w-3 h-3 text-slate-500 group-hover:text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity" />
-              )}
-            </button>
-          )}
-        </div>
+              <Folder className="w-3 h-3 text-accent shrink-0" />
+              <span className="truncate">{board.folder.name}</span>
+            </Link>
+          </>
+        )}
+
+        <span className="text-zinc-400 font-mono text-xs">/</span>
+
+        {isEditingTitle && canEdit ? (
+          <form onSubmit={handleTitleSubmit} className="flex items-center">
+            <input
+              type="text"
+              value={title}
+              autoFocus
+              onChange={(e) => setTitle(e.target.value)}
+              onBlur={() => handleTitleSubmit()}
+              className="h-7 px-2 bg-white dark:bg-[#1C1B19] border border-accent rounded text-xs font-semibold text-zinc-900 dark:text-zinc-100 focus:outline-none w-44"
+            />
+          </form>
+        ) : (
+          <button
+            type="button"
+            disabled={!canEdit}
+            onClick={() => setIsEditingTitle(true)}
+            className="group flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-50 hover:text-accent transition-colors truncate max-w-[180px] sm:max-w-[240px] cursor-pointer disabled:cursor-default"
+            title={canEdit ? "Click to rename board" : board.title}
+          >
+            <span className="truncate">{title}</span>
+            {canEdit && (
+              <Edit2 className="w-3 h-3 text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+            )}
+          </button>
+        )}
       </div>
 
-      {/* Center: Save Status Indicator */}
-      <div className="flex items-center gap-2">
+      {/* Center: Save Status Telemetry Pill */}
+      <div className="hidden lg:flex items-center">
         {saveStatus === "saved" && (
-          <span className="flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1 rounded-full">
-            <Check className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Saved</span>
+          <span className="flex items-center gap-1.5 text-[11px] font-mono text-ok bg-ok/10 border border-ok/30 px-2 py-0.5 rounded-sm">
+            <Check className="w-3 h-3" />
+            <span>saved</span>
           </span>
         )}
         {saveStatus === "saving" && (
-          <span className="flex items-center gap-1.5 text-xs text-indigo-400 bg-indigo-950/40 border border-indigo-800/40 px-2.5 py-1 rounded-full">
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            <span className="hidden sm:inline">Saving...</span>
+          <span className="flex items-center gap-1.5 text-[11px] font-mono text-accent bg-accent/10 border border-accent/30 px-2 py-0.5 rounded-sm">
+            <Loader2 className="w-3 h-3 animate-spin" />
+            <span>saving...</span>
           </span>
         )}
         {saveStatus === "unsaved" && (
-          <span className="flex items-center gap-1.5 text-xs text-amber-400 bg-amber-950/40 border border-amber-800/40 px-2.5 py-1 rounded-full">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-            <span className="hidden sm:inline">Unsaved</span>
+          <span className="flex items-center gap-1.5 text-[11px] font-mono text-warn bg-warn/10 border border-warn/30 px-2 py-0.5 rounded-sm">
+            <span className="w-1.5 h-1.5 rounded-full bg-warn" />
+            <span>unsaved</span>
           </span>
         )}
         {saveStatus === "error" && (
-          <span className="flex items-center gap-1.5 text-xs text-red-400 bg-red-950/40 border border-red-800/40 px-2.5 py-1 rounded-full">
-            <AlertCircle className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Failed to save</span>
+          <span className="flex items-center gap-1.5 text-[11px] font-mono text-bad bg-bad/10 border border-bad/30 px-2 py-0.5 rounded-sm">
+            <AlertCircle className="w-3 h-3" />
+            <span>save error</span>
           </span>
         )}
       </div>
 
-      {/* Right: Actions (Role badge, Share, Export) */}
-      <div className="flex items-center gap-2">
-        <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700/60 text-slate-300 text-xs">
-          <Shield className="w-3 h-3 text-indigo-400" />
-          <span className="font-semibold text-[10px] tracking-wider uppercase">
-            {userRole}
-          </span>
+      {/* Right: Actions */}
+      <div className="flex items-center gap-1.5 shrink-0">
+        <div className="hidden xl:flex items-center gap-1 px-2 py-1 rounded-sm bg-white dark:bg-[#1C1B19] border border-zinc-200 dark:border-zinc-800 text-zinc-500 text-[10px] font-mono uppercase">
+          <Shield className="w-3 h-3 text-accent" />
+          <span>{userRole}</span>
         </div>
 
-        {/* Database ERD Tool */}
+        <input
+          ref={importFileInputRef}
+          type="file"
+          accept=".excalidraw,.json"
+          onChange={handleFileImport}
+          className="hidden"
+        />
+
+        <button
+          type="button"
+          onClick={onOpenLibraries}
+          className={BTN_GHOST}
+          title="Global Libraries & Icons"
+        >
+          <Library className="w-3.5 h-3.5 text-accent" />
+          <span className="hidden md:inline">Libraries</span>
+        </button>
+
         {canEdit && (
           <button
             type="button"
             onClick={onOpenERDModal}
-            className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-300 hover:text-white border border-slate-700/60 transition-colors flex items-center gap-1.5 text-xs font-semibold shadow-sm cursor-pointer"
+            className={BTN_GHOST}
             title="Database ERD Visualization"
           >
-            <Database className="w-3.5 h-3.5 text-indigo-400" />
-            <span className="hidden md:inline">ERD (Database)</span>
+            <Database className="w-3.5 h-3.5 text-accent" />
+            <span className="hidden md:inline">ERD</span>
           </button>
         )}
 
-        {/* Share Button */}
+        {canEdit && (
+          <button
+            type="button"
+            onClick={() => importFileInputRef.current?.click()}
+            className={BTN_GHOST}
+            title="Import .excalidraw file into current canvas"
+          >
+            <Upload className="w-3.5 h-3.5 text-zinc-400" />
+            <span className="hidden xl:inline">Import</span>
+          </button>
+        )}
+
+        {canEdit && (
+          <button
+            type="button"
+            onClick={handlePushToGithub}
+            disabled={pushingToGithub || !githubOAuthEnabled}
+            className={
+              githubStatus
+                ? "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-ok/30 bg-ok/10 text-ok text-xs font-mono font-medium cursor-pointer"
+                : BTN_GHOST
+            }
+            title={
+              githubOAuthEnabled
+                ? "Commit board to workspace's GitHub repository"
+                : "GitHub Sync disabled — enable GitHub OAuth in Admin Settings → OAuth & SSO"
+            }
+          >
+            {pushingToGithub ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : githubStatus ? (
+              <Check className="w-3.5 h-3.5" />
+            ) : (
+              <Github className="w-3.5 h-3.5 text-zinc-400" />
+            )}
+            <span className="hidden xl:inline">{githubStatus || "Push GitHub"}</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => setShowShareModal(true)}
-          className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition-colors flex items-center gap-1.5 text-xs font-semibold shadow-sm cursor-pointer"
+          className={BTN_PRIMARY}
           title="Share Board"
         >
           <Share2 className="w-3.5 h-3.5" />
-          <span>Share</span>
+          <span className="hidden sm:inline">Share</span>
         </button>
 
-        {/* Export dropdown */}
         <div className="relative">
           <button
             type="button"
             onClick={() => setShowExportMenu(!showExportMenu)}
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white transition-colors flex items-center gap-1.5 text-xs cursor-pointer font-medium"
+            className={BTN_GHOST}
             title="Export Canvas"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Export</span>
           </button>
 
           {showExportMenu && (
             <div
-              className="absolute right-0 mt-1.5 w-44 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl py-1 z-50 text-xs"
+              className="absolute right-0 mt-1.5 w-44 bg-white dark:bg-[#1C1B19] border border-zinc-300 dark:border-zinc-700 rounded-md shadow-lg py-1 z-50 text-xs"
               onClick={() => setShowExportMenu(false)}
             >
               <button
                 type="button"
                 onClick={() => onExport?.("png")}
-                className="w-full px-3 py-2 text-left text-slate-200 hover:bg-slate-700/80 flex items-center justify-between cursor-pointer"
+                className="w-full px-3 py-1.5 text-left text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between cursor-pointer"
               >
-                <span>Export as PNG</span>
-                <span className="text-[10px] text-slate-400">.png</span>
+                <span>Export PNG</span>
+                <span className="text-[10px] font-mono text-zinc-400">.png</span>
               </button>
               <button
                 type="button"
                 onClick={() => onExport?.("svg")}
-                className="w-full px-3 py-2 text-left text-slate-200 hover:bg-slate-700/80 flex items-center justify-between cursor-pointer"
+                className="w-full px-3 py-1.5 text-left text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between cursor-pointer"
               >
-                <span>Export as SVG</span>
-                <span className="text-[10px] text-slate-400">.svg</span>
+                <span>Export SVG</span>
+                <span className="text-[10px] font-mono text-zinc-400">.svg</span>
               </button>
               <button
                 type="button"
                 onClick={() => onExport?.("json")}
-                className="w-full px-3 py-2 text-left text-slate-200 hover:bg-slate-700/80 flex items-center justify-between cursor-pointer"
+                className="w-full px-3 py-1.5 text-left text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between cursor-pointer"
               >
-                <span>Export Excalidraw JSON</span>
-                <span className="text-[10px] text-slate-400">.excalidraw</span>
+                <span>Excalidraw JSON</span>
+                <span className="text-[10px] font-mono text-zinc-400">.excalidraw</span>
               </button>
             </div>
           )}
         </div>
+
+        <ThemeToggle />
       </div>
 
       <ShareBoardModal
         boardId={board.id}
-        boardTitle={board.title}
+        boardTitle={title}
         isOpen={showShareModal}
         onClose={() => setShowShareModal(false)}
         canManage={canEdit}

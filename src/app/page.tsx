@@ -1,9 +1,18 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getSetupStatus } from "@/lib/setup";
+
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  const setupStatus = await getSetupStatus();
   const user = await getCurrentUser();
+
+  // First-access flow: if no admin exists yet (or unauthenticated before setup is finished), go to /setup
+  if (setupStatus.needsSetup && (!user?.id || !setupStatus.hasAdmin)) {
+    redirect("/setup");
+  }
 
   if (!user || !user.email) {
     redirect("/login");

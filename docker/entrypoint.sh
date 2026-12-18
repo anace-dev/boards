@@ -10,9 +10,11 @@ node prisma/wait-for-db.js
 echo "📦 Synchronizing Prisma database schema..."
 npx prisma db push --skip-generate --accept-data-loss
 
-# 3. Seed default data if database is new
-echo "🌱 Running database seed..."
-node prisma/seed.js || true
+# 3. Optional seed (only when AUTO_SEED=true; otherwise first-access Setup Wizard at /setup handles admin creation)
+if [ "$AUTO_SEED" = "true" ]; then
+  echo "🌱 Running database seed..."
+  node prisma/seed.js || true
+fi
 
 echo "✨ ExcaliSpace is ready! Starting web server on port 3000..."
 exec "$@"

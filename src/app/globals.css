@@ -2,45 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Warm Graphite base tokens (RGB triplets so Tailwind can apply alpha modifiers) */
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #1e293b;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #e0e7ff;
-  --accent-foreground: #3730a3;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #6366f1;
-  --radius: 0.5rem;
+  --bg: 244 243 239;          /* #F4F3EF */
+  --fg: 31 30 28;             /* #1F1E1C */
+  --accent: 194 65 12;        /* #C2410C */
+  --accent-strong: 154 52 18; /* #9A3412 */
+  --accent-ink: 255 255 255;
+  --ok: 47 125 79;
+  --bad: 185 48 38;
+  --warn: 150 102 10;
+  color-scheme: light;
 }
 
 .dark {
-  --background: #090d16;
-  --foreground: #f8fafc;
-  --card: #111827;
-  --card-foreground: #f8fafc;
-  --primary: #6366f1;
-  --primary-foreground: #ffffff;
-  --secondary: #1f2937;
-  --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #2e3856;
-  --accent-foreground: #e0e7ff;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --border: #1f2937;
-  --input: #1f2937;
-  --ring: #818cf8;
+  --bg: 20 19 18;             /* #141312 */
+  --fg: 236 234 228;          /* #ECEAE4 */
+  --accent: 236 110 52;       /* #EC6E34 */
+  --accent-strong: 248 140 90;
+  --accent-ink: 20 19 18;
+  --ok: 108 186 134;
+  --bad: 236 104 90;
+  --warn: 222 168 64;
+  color-scheme: dark;
 }
 
 html,
@@ -50,26 +34,50 @@ body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: rgb(var(--bg));
+  color: rgb(var(--fg));
+  font-feature-settings: "ss02", "zero";
 }
 
-/* Custom scrollbars for dashboard and folder trees */
+::selection {
+  background: rgb(var(--accent) / 0.22);
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 1px;
+}
+
+/* Thin, quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(120 116 108 / 0.45) transparent;
+}
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
-
-::-webkit-scrollbar-track {
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
   background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: rgba(156, 163, 175, 0.4);
-  border-radius: 9999px;
+  background-color: rgb(120 116 108 / 0.4);
+  border-radius: 0;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(120 116 108 / 0.7);
+}
+::-webkit-scrollbar-button {
+  display: none;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(156, 163, 175, 0.7);
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

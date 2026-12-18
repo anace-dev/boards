@@ -8,12 +8,22 @@ import {
   Check,
   UserPlus,
   Trash2,
-  Shield,
   Mail,
   Loader2,
   X,
   Share2,
+  AlertCircle,
 } from "lucide-react";
+import {
+  BTN_PRIMARY,
+  BTN_GHOST,
+  INPUT_SM,
+  SELECT,
+  LABEL,
+  MODAL_BACKDROP,
+  MODAL_PANEL,
+  ALERT_ERR,
+} from "@/lib/ui";
 
 interface ShareBoardModalProps {
   boardId: string;
@@ -41,9 +51,9 @@ export function ShareBoardModal({
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const shareUrl = typeof window !== "undefined" ? `${window.location.origin}/board/${boardId}` : "";
+  const shareUrl =
+    typeof window !== "undefined" ? `${window.location.origin}/board/${boardId}` : "";
 
-  // Fetch current share status
   const loadShareData = async () => {
     try {
       setLoading(true);
@@ -87,7 +97,7 @@ export function ShareBoardModal({
       } else {
         setError("Failed to update public sharing settings");
       }
-    } catch (err) {
+    } catch {
       setError("Error updating sharing settings");
     } finally {
       setIsUpdatingPublic(false);
@@ -117,7 +127,7 @@ export function ShareBoardModal({
       } else {
         setError(data.error || "Failed to share board");
       }
-    } catch (err) {
+    } catch {
       setError("Error inviting collaborator");
     } finally {
       setIsAdding(false);
@@ -140,67 +150,74 @@ export function ShareBoardModal({
   const copyToClipboard = () => {
     navigator.clipboard.writeText(shareUrl);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+    setTimeout(() => setCopied(false), 1500);
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+    <div className={MODAL_BACKDROP} onClick={onClose}>
       <div
-        className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl relative text-white"
+        className={`max-w-lg p-5 ${MODAL_PANEL}`}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
-              <Share2 className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-white tracking-tight">
+        <div className="flex items-start justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Share2 className="w-4 h-4 text-accent shrink-0" />
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50 truncate">
                 Share &ldquo;{boardTitle}&rdquo;
               </h2>
-              <p className="text-xs text-slate-400">
-                Manage public link access and invite collaborators by email
+              <p className="text-xs text-zinc-500">
+                Manage public link access and invite collaborators
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label="Close modal"
+            className="p-1 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {error && (
-          <div className="my-3 p-3 bg-red-950/40 border border-red-800/60 rounded-xl text-red-400 text-xs">
-            {error}
+          <div className={`mt-3 ${ALERT_ERR}`}>
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{error}</span>
           </div>
         )}
 
         {loading ? (
-          <div className="py-12 flex flex-col items-center justify-center gap-2 text-slate-400">
-            <Loader2 className="w-6 h-6 animate-spin text-indigo-500" />
-            <span className="text-xs">Loading sharing settings...</span>
+          <div className="py-10 flex flex-col items-center justify-center gap-2 text-zinc-500">
+            <Loader2 className="w-5 h-5 animate-spin text-accent" />
+            <span className="text-xs font-mono">Loading sharing settings...</span>
           </div>
         ) : (
-          <div className="space-y-6 pt-4">
-            {/* 1. Public Link Sharing */}
-            <div className="p-4 bg-slate-800/60 border border-slate-700/60 rounded-xl space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isPublic ? "bg-emerald-500/10 text-emerald-400" : "bg-slate-700 text-slate-400"}`}>
-                    {isPublic ? <Globe className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+          <div className="space-y-5 pt-4">
+            {/* Public Link Sharing */}
+            <div className="p-3.5 bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className={`w-7 h-7 rounded flex items-center justify-center shrink-0 ${
+                      isPublic
+                        ? "bg-ok/10 text-ok border border-ok/30"
+                        : "bg-zinc-200 dark:bg-zinc-800 text-zinc-500"
+                    }`}
+                  >
+                    {isPublic ? <Globe className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
                   </div>
-                  <div>
-                    <h3 className="text-xs font-semibold text-white">Public Link Access</h3>
-                    <p className="text-[11px] text-slate-400">
+                  <div className="min-w-0">
+                    <h3 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                      Public Link Access
+                    </h3>
+                    <p className="text-[11px] text-zinc-500 truncate">
                       {isPublic
                         ? "Anyone with the link can access this canvas"
-                        : "Only invited workspace members and collaborators can view"}
+                        : "Only invited workspace members can view"}
                     </p>
                   </div>
                 </div>
@@ -210,25 +227,29 @@ export function ShareBoardModal({
                     type="button"
                     disabled={isUpdatingPublic}
                     onClick={() => handleTogglePublic(!isPublic)}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${isPublic ? "bg-indigo-600" : "bg-slate-700"}`}
+                    aria-label="Toggle public link"
+                    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                      isPublic ? "bg-accent" : "bg-zinc-300 dark:bg-zinc-700"
+                    }`}
                   >
                     <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${isPublic ? "translate-x-6" : "translate-x-1"}`}
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                        isPublic ? "translate-x-4" : "translate-x-1"
+                      }`}
                     />
                   </button>
                 )}
               </div>
 
-              {/* Public access role toggle & Copy Link */}
               {isPublic && (
-                <div className="pt-2 border-t border-slate-700/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="text-slate-400">Public permission:</span>
+                    <span className="text-zinc-500 font-mono text-[11px]">access:</span>
                     <select
                       value={publicAccess}
                       disabled={!canManage || isUpdatingPublic}
                       onChange={(e) => handleTogglePublic(true, e.target.value)}
-                      className="px-2 py-1 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white focus:outline-none"
+                      className={SELECT}
                     >
                       <option value="VIEWER">Can View (Read-Only)</option>
                       <option value="EDITOR">Can Edit (Collaborate)</option>
@@ -238,91 +259,80 @@ export function ShareBoardModal({
                   <button
                     type="button"
                     onClick={copyToClipboard}
-                    className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className={BTN_PRIMARY}
                   >
-                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copied ? "Link Copied!" : "Copy Public Link"}</span>
+                    {copied ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    <span>{copied ? "Copied" : "Copy Link"}</span>
                   </button>
                 </div>
               )}
             </div>
 
-            {/* 2. Invite Collaborator by Email (triggers email notification!) */}
+            {/* Invite Collaborator */}
             {canManage && (
               <form onSubmit={handleAddCollaborator} className="space-y-2">
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                  Invite Collaborator by Email
-                </label>
+                <label className={`block ${LABEL}`}>Invite Collaborator by Email</label>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+                    <Mail className="w-3.5 h-3.5 text-zinc-400 absolute left-2.5 top-2.5" />
                     <input
                       type="email"
                       required
                       placeholder="colleague@company.com"
                       value={emailInput}
                       onChange={(e) => setEmailInput(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className={`${INPUT_SM} pl-8`}
                     />
                   </div>
                   <select
                     value={roleInput}
                     onChange={(e) => setRoleInput(e.target.value)}
-                    className="px-2.5 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none"
+                    className={SELECT}
                   >
-                    <option value="VIEWER">Viewer</option>
-                    <option value="EDITOR">Editor</option>
+                    <option value="VIEWER">VIEWER</option>
+                    <option value="EDITOR">EDITOR</option>
                   </select>
-                  <button
-                    type="submit"
-                    disabled={isAdding}
-                    className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
-                  >
-                    {isAdding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
-                    <span>Send Invite</span>
+                  <button type="submit" disabled={isAdding} className={`h-8 ${BTN_PRIMARY}`}>
+                    {isAdding ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <UserPlus className="w-3.5 h-3.5" />
+                    )}
+                    <span>Invite</span>
                   </button>
                 </div>
               </form>
             )}
 
-            {/* 3. Direct Collaborators List */}
-            <div className="space-y-2">
-              <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                Active Board Collaborators ({shares.length})
-              </h3>
-              {shares.length === 0 ? (
-                <p className="text-xs text-slate-500 italic py-2">
-                  No individual collaborators invited yet.
-                </p>
-              ) : (
-                <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1">
-                  {shares.map((share) => (
+            {/* Shared Collaborators List */}
+            {shares.length > 0 && (
+              <div className="space-y-2">
+                <h3 className={LABEL}>Direct Collaborators ({shares.length})</h3>
+                <div className="max-h-44 overflow-y-auto divide-y divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800">
+                  {shares.map((s) => (
                     <div
-                      key={share.id}
-                      className="flex items-center justify-between p-2.5 bg-slate-800/40 border border-slate-800 rounded-xl text-xs"
+                      key={s.id}
+                      className="flex items-center justify-between py-2 px-1 text-xs"
                     >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-7 h-7 rounded-full bg-indigo-600/30 text-indigo-300 flex items-center justify-center font-bold text-[10px] flex-shrink-0">
-                          {share.email[0].toUpperCase()}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-slate-200 font-medium truncate">
-                            {share.user?.name || share.email}
-                          </p>
-                          <p className="text-[10px] text-slate-500 truncate">{share.email}</p>
-                        </div>
+                      <div className="min-w-0">
+                        <p className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                          {s.email}
+                        </p>
                       </div>
-
-                      <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 uppercase tracking-wider">
-                          {share.role}
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 uppercase">
+                          {s.role}
                         </span>
                         {canManage && (
                           <button
                             type="button"
-                            onClick={() => handleRemoveCollaborator(share.id)}
-                            className="p-1 text-slate-500 hover:text-red-400 rounded transition-colors cursor-pointer"
-                            title="Remove collaborator"
+                            onClick={() => handleRemoveCollaborator(s.id)}
+                            aria-label="Remove collaborator"
+                            className="p-1 text-zinc-400 hover:text-bad rounded cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -331,17 +341,13 @@ export function ShareBoardModal({
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
 
-        <div className="mt-6 pt-4 border-t border-slate-800 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium rounded-xl transition-colors cursor-pointer"
-          >
+        <div className="mt-5 pt-3 border-t border-zinc-200 dark:border-zinc-800 flex justify-end">
+          <button type="button" onClick={onClose} className={BTN_GHOST}>
             Done
           </button>
         </div>

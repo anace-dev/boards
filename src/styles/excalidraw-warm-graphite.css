@@ -1,0 +1,369 @@
+/* ==========================================================================
+   Excalidraw — Warm Graphite UI Theme (Level 1: CSS Variables + Overrides)
+   Scoped with .excalidraw-warm-graphite (and body .excalidraw.excalidraw-modal-container
+   for portals) so specificity always beats @excalidraw/excalidraw/index.css
+   regardless of Next.js CSS chunk ordering.
+   ========================================================================== */
+
+.excalidraw-warm-graphite .excalidraw,
+body .excalidraw.excalidraw-modal-container {
+  /* Typography */
+  --ui-font: var(--font-sans), "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  font-family: var(--ui-font);
+  font-feature-settings: "ss02", "zero";
+
+  /* Compact Radii */
+  --border-radius-md: 3px;
+  --border-radius-lg: 4px;
+
+  /* Warm Graphite Neutrals (Light) */
+  --color-gray-10: #F8F7F4;
+  --color-gray-20: #EFEEEA;
+  --color-gray-30: #E1DFD9;
+  --color-gray-40: #CBC8C0;
+  --color-gray-50: #A09C93;
+  --color-gray-60: #78746C;
+  --color-gray-70: #5A5750;
+  --color-gray-80: #3F3D39;
+  --color-gray-85: #2B2A27;
+  --color-gray-90: #1F1E1C;
+  --color-gray-100: #141312;
+
+  /* Surfaces (Light) */
+  --default-bg-color: #FFFFFF;
+  --island-bg-color: #FFFFFF;
+  --popup-bg-color: #FFFFFF;
+  --popup-secondary-bg-color: #F4F3EF;
+  --sidebar-bg-color: #FFFFFF;
+  --input-bg-color: #FFFFFF;
+  --input-hover-bg-color: #F8F7F4;
+  --overlay-bg-color: rgb(244 243 239 / 0.85);
+
+  --color-surface-lowest: #FFFFFF;
+  --color-surface-low: #F8F7F4;
+  --color-surface-mid: #EFEEEA;
+  --color-surface-high: #E8E6E0;
+
+  /* Text & Icons (Light) */
+  --color-on-surface: #1F1E1C;
+  --text-primary-color: #1F1E1C;
+  --icon-fill-color: #1F1E1C;
+  --popup-text-color: #1F1E1C;
+  --popup-text-inverted-color: #FFFFFF;
+  --input-label-color: #5A5750;
+  --keybinding-color: #78746C;
+  --color-disabled: #A09C93;
+  --color-icon-white: #FFFFFF;
+  --color-logo-text: #1F1E1C;
+
+  /* Hairline Borders (Light) */
+  --default-border-color: #E1DFD9;
+  --sidebar-border-color: #E1DFD9;
+  --dialog-border-color: #E1DFD9;
+  --avatar-border-color: #E1DFD9;
+  --list-border-color: #E1DFD9;
+  --input-border-color: #CBC8C0;
+  --color-border-outline: #A09C93;
+  --color-border-outline-variant: #E1DFD9;
+
+  /* Dynamic System Accent (follows Profile Accent Theme Color via --accent) */
+  --color-primary: rgb(var(--accent));
+  --color-primary-darker: rgb(var(--accent-strong));
+  --color-primary-darkest: rgb(var(--accent-strong));
+  --color-primary-hover: rgb(var(--accent-strong));
+  --color-brand-hover: rgb(var(--accent-strong));
+  --color-brand-active: rgb(var(--accent-strong));
+  --color-primary-light: rgb(var(--accent) / 0.11);
+  --color-primary-light-darker: rgb(var(--accent) / 0.18);
+  --color-surface-primary-container: rgb(var(--accent) / 0.12);
+  --color-on-primary-container: rgb(var(--accent-strong));
+  --color-selection: rgb(var(--accent));
+  --color-promo: rgb(var(--accent));
+  --color-logo-icon: rgb(var(--accent));
+  --focus-highlight-color: rgb(var(--accent));
+  --select-highlight-color: rgb(var(--accent));
+  --link-color: rgb(var(--accent));
+
+  /* Buttons & Interactive States (Light) */
+  --button-gray-1: #EFEEEA;
+  --button-gray-2: #E1DFD9;
+  --button-gray-3: #CBC8C0;
+  --button-hover-bg: #EFEEEA;
+  --button-active-bg: #E1DFD9;
+  --button-active-border: rgb(var(--accent));
+  --button-special-active-bg-color: rgb(47 125 79 / 0.12);
+
+  /* Sliders & Scrollbars (Light) */
+  --color-slider-track: rgb(var(--accent) / 0.22);
+  --color-slider-thumb: rgb(var(--accent));
+  --scrollbar-thumb: rgb(120 116 108 / 0.4);
+  --scrollbar-thumb-hover: rgb(120 116 108 / 0.7);
+
+  /* Semantic Status (Light) */
+  --icon-green-fill-color: #2F7D4F;
+  --color-success: rgb(47 125 79 / 0.14);
+  --color-success-darker: rgb(47 125 79 / 0.22);
+  --color-success-darkest: rgb(47 125 79 / 0.3);
+  --color-success-text: #2F7D4F;
+  --color-success-contrast: #2F7D4F;
+  --color-success-contrast-hover: #25643F;
+  --color-success-contrast-active: #1E5233;
+  --color-badge: #2F7D4F;
+  --background-color-badge: rgb(47 125 79 / 0.14);
+
+  --color-danger: #B93026;
+  --color-danger-dark: #B93026;
+  --color-danger-darker: #99251D;
+  --color-danger-darkest: #7D1D17;
+  --color-danger-text: #1F1E1C;
+  --color-danger-background: rgb(185 48 38 / 0.1);
+  --color-danger-icon-background: rgb(185 48 38 / 0.16);
+  --color-danger-color: #B93026;
+  --color-danger-icon-color: #B93026;
+  --button-destructive-bg-color: rgb(185 48 38 / 0.1);
+  --button-destructive-color: #B93026;
+
+  --color-warning: rgb(150 102 10 / 0.14);
+  --color-warning-dark: rgb(150 102 10 / 0.24);
+  --color-warning-darker: #96660A;
+  --color-warning-darkest: #785108;
+
+  /* Hairline Borders Over Shadows */
+  --shadow-island: none;
+  --sidebar-shadow: -8px 0 24px -16px rgb(0 0 0 / 0.22);
+  --modal-shadow: 0 16px 40px -18px rgb(0 0 0 / 0.35);
+  --library-dropdown-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.3);
+}
+
+/* ==========================================================================
+   Dark Mode (.excalidraw.theme--dark)
+   ========================================================================== */
+.excalidraw-warm-graphite .excalidraw.theme--dark,
+body .excalidraw.theme--dark.excalidraw-modal-container {
+  /* Surfaces (Dark) */
+  --default-bg-color: #141312;
+  --island-bg-color: #1C1B19;
+  --popup-bg-color: #1C1B19;
+  --popup-secondary-bg-color: #23221F;
+  --sidebar-bg-color: #1C1B19;
+  --input-bg-color: #141312;
+  --input-hover-bg-color: #23221F;
+  --overlay-bg-color: rgb(20 19 18 / 0.72);
+
+  --color-surface-lowest: #141312;
+  --color-surface-low: #1C1B19;
+  --color-surface-mid: #23221F;
+  --color-surface-high: #2B2A27;
+
+  /* Text & Icons (Dark) */
+  --color-on-surface: #ECEAE4;
+  --text-primary-color: #ECEAE4;
+  --icon-fill-color: #ECEAE4;
+  --popup-text-color: #ECEAE4;
+  --popup-text-inverted-color: #141312;
+  --input-label-color: #A09C93;
+  --keybinding-color: #78746C;
+  --color-disabled: #5A5750;
+  --color-icon-white: #141312;
+  --color-logo-text: #ECEAE4;
+
+  /* Hairline Borders (Dark) */
+  --default-border-color: #2B2A27;
+  --sidebar-border-color: #2B2A27;
+  --dialog-border-color: #2B2A27;
+  --avatar-border-color: #2B2A27;
+  --list-border-color: #2B2A27;
+  --input-border-color: #3F3D39;
+  --color-border-outline: #5A5750;
+  --color-border-outline-variant: #2B2A27;
+
+  /* Dynamic System Accent (Dark — follows Profile Accent Theme Color via --accent) */
+  --color-primary: rgb(var(--accent));
+  --color-primary-darker: rgb(var(--accent-strong));
+  --color-primary-darkest: rgb(var(--accent-strong));
+  --color-primary-hover: rgb(var(--accent-strong));
+  --color-brand-hover: rgb(var(--accent-strong));
+  --color-brand-active: rgb(var(--accent-strong));
+  --color-primary-light: rgb(var(--accent) / 0.16);
+  --color-primary-light-darker: rgb(var(--accent) / 0.24);
+  --color-surface-primary-container: rgb(var(--accent) / 0.18);
+  --color-on-primary-container: rgb(var(--accent-strong));
+  --color-selection: rgb(var(--accent));
+  --color-promo: rgb(var(--accent));
+  --color-logo-icon: rgb(var(--accent));
+  --focus-highlight-color: rgb(var(--accent));
+  --select-highlight-color: rgb(var(--accent));
+  --link-color: rgb(var(--accent));
+
+  /* Buttons & Interactive States (Dark) */
+  --button-gray-1: #2B2A27;
+  --button-gray-2: #3F3D39;
+  --button-gray-3: #5A5750;
+  --button-hover-bg: #2B2A27;
+  --button-active-bg: #3F3D39;
+  --button-active-border: rgb(var(--accent));
+  --button-special-active-bg-color: rgb(108 186 134 / 0.16);
+
+  /* Sliders & Scrollbars (Dark) */
+  --color-slider-track: rgb(var(--accent) / 0.28);
+  --color-slider-thumb: rgb(var(--accent));
+  --scrollbar-thumb: rgb(120 116 108 / 0.45);
+  --scrollbar-thumb-hover: rgb(160 156 147 / 0.7);
+
+  /* Semantic Status (Dark) */
+  --icon-green-fill-color: #6CBA86;
+  --color-success: rgb(108 186 134 / 0.16);
+  --color-success-text: #6CBA86;
+  --color-badge: #6CBA86;
+  --background-color-badge: rgb(108 186 134 / 0.16);
+
+  --color-danger: #EC685A;
+  --color-danger-dark: rgb(236 104 90 / 0.2);
+  --color-danger-darker: #D95345;
+  --color-danger-darkest: #C24134;
+  --color-danger-text: #F5B4AD;
+  --color-danger-background: rgb(236 104 90 / 0.14);
+  --color-danger-icon-background: rgb(236 104 90 / 0.22);
+  --color-danger-color: #EC685A;
+  --color-danger-icon-color: #EC685A;
+  --button-destructive-bg-color: rgb(236 104 90 / 0.14);
+  --button-destructive-color: #EC685A;
+
+  --color-warning: rgb(222 168 64 / 0.16);
+  --color-warning-dark: rgb(222 168 64 / 0.28);
+  --color-warning-color: #DEA840;
+  --color-warning-icon-color: #DEA840;
+
+  /* Hairline Borders Over Shadows */
+  --shadow-island: none;
+  --sidebar-shadow: -8px 0 24px -16px rgb(0 0 0 / 0.55);
+  --modal-shadow: 0 16px 40px -18px rgb(0 0 0 / 0.65);
+  --library-dropdown-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.55);
+}
+
+/* ==========================================================================
+   Structural Overrides — Hairline Borders, Compact Radii & Mono Micro-labels
+   ========================================================================== */
+
+/* Islands (top toolbar, left property panel, zoom/undo stacks) */
+.excalidraw-warm-graphite .excalidraw .Island {
+  border: 1px solid var(--default-border-color);
+  border-radius: var(--border-radius-lg);
+  box-shadow: none;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+/* Floating popovers, dropdown menus & context menus */
+.excalidraw-warm-graphite .excalidraw .dropdown-menu .dropdown-menu-container,
+.excalidraw-warm-graphite .excalidraw .context-menu,
+.excalidraw-warm-graphite .excalidraw .popover {
+  border: 1px solid var(--default-border-color);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--library-dropdown-shadow);
+}
+
+/* Modals & dialogs */
+.excalidraw-warm-graphite .excalidraw .Modal .Modal__content,
+body .excalidraw.excalidraw-modal-container .Modal .Modal__content {
+  border: 1px solid var(--dialog-border-color);
+  border-radius: 5px;
+  box-shadow: var(--modal-shadow);
+}
+
+/* Sidebar (Library & Search) */
+.excalidraw-warm-graphite .excalidraw .sidebar {
+  border-left: 1px solid var(--sidebar-border-color);
+}
+
+/* Crisp compact buttons & tool icons */
+.excalidraw-warm-graphite .excalidraw .ToolIcon__icon,
+.excalidraw-warm-graphite .excalidraw .excalidraw-button,
+.excalidraw-warm-graphite .excalidraw button.standalone,
+.excalidraw-warm-graphite .excalidraw .dropdown-menu-button,
+.excalidraw-warm-graphite .excalidraw .sidebar-trigger {
+  border-radius: var(--border-radius-md);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+/* Active tool indicator: subtle burnt-orange border + tinted surface */
+.excalidraw-warm-graphite .excalidraw .ToolIcon .ToolIcon_type_radio:checked + .ToolIcon__icon,
+.excalidraw-warm-graphite .excalidraw .ToolIcon .ToolIcon_type_checkbox:checked + .ToolIcon__icon {
+  background-color: var(--color-surface-primary-container);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent) / 0.45);
+}
+
+.excalidraw-warm-graphite .excalidraw .ToolIcon .ToolIcon_type_radio:checked + .ToolIcon__icon svg,
+.excalidraw-warm-graphite .excalidraw .ToolIcon .ToolIcon_type_checkbox:checked + .ToolIcon__icon svg {
+  color: var(--color-primary);
+}
+
+.excalidraw-warm-graphite .excalidraw .ToolIcon.fillable .ToolIcon_type_radio:checked + .ToolIcon__icon,
+.excalidraw-warm-graphite .excalidraw .ToolIcon.fillable .ToolIcon_type_checkbox:checked + .ToolIcon__icon {
+  --icon-fill-color: var(--color-primary);
+}
+
+/* Hairline border on standalone top-left menu & top-right library trigger */
+.excalidraw-warm-graphite .excalidraw .dropdown-menu-button,
+.excalidraw-warm-graphite .excalidraw .sidebar-trigger,
+.excalidraw-warm-graphite .excalidraw .App-toolbar__extra-tools-trigger,
+.excalidraw-warm-graphite .excalidraw .help-icon {
+  border: 1px solid var(--default-border-color);
+  background-color: var(--island-bg-color);
+  box-shadow: none;
+}
+
+.excalidraw-warm-graphite .excalidraw .dropdown-menu-button:hover,
+.excalidraw-warm-graphite .excalidraw .sidebar-trigger:hover,
+.excalidraw-warm-graphite .excalidraw .help-icon:hover {
+  background-color: var(--button-hover-bg);
+}
+
+/* Zoom & undo/redo footer controls */
+.excalidraw-warm-graphite .excalidraw .zoom-actions,
+.excalidraw-warm-graphite .excalidraw .undo-redo-buttons {
+  border: 1px solid var(--default-border-color);
+  border-radius: var(--border-radius-lg);
+  background-color: var(--island-bg-color);
+  box-shadow: none;
+}
+
+/* Mono typography for technical readouts, keybindings & section labels */
+.excalidraw-warm-graphite .excalidraw .ToolIcon__keybinding,
+.excalidraw-warm-graphite .excalidraw .zoom-button,
+.excalidraw-warm-graphite .excalidraw .dropdown-menu-item__shortcut,
+.excalidraw-warm-graphite .excalidraw .HintViewer,
+.excalidraw-warm-graphite .excalidraw .HelpDialog__key {
+  font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+.excalidraw-warm-graphite .excalidraw .App-menu__left h3,
+.excalidraw-warm-graphite .excalidraw .panelColumn h3 {
+  font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--input-label-color);
+}
+
+/* Inputs & color hex fields */
+.excalidraw-warm-graphite .excalidraw .excalidraw-text-input,
+.excalidraw-warm-graphite .excalidraw .color-picker__input {
+  border-radius: var(--border-radius-md);
+  border-color: var(--input-border-color);
+  background-color: var(--input-bg-color);
+  color: var(--text-primary-color);
+}
+
+.excalidraw-warm-graphite .excalidraw .color-picker__input {
+  font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* Focus ring aligned with Warm Graphite :focus-visible */
+.excalidraw-warm-graphite .excalidraw button:focus-visible,
+.excalidraw-warm-graphite .excalidraw input:focus-visible,
+.excalidraw-warm-graphite .excalidraw [tabindex]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+  box-shadow: none;
+}

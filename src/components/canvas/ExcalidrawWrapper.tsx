@@ -3,10 +3,12 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
 import "@excalidraw/excalidraw/index.css";
+import "@/styles/excalidraw-warm-graphite.css";
 import { CanvasHeader, SaveStatus } from "./CanvasHeader";
 import { FlowAnimationOverlay } from "./FlowAnimationOverlay";
 import { NativeArrowAnimationPanel } from "./NativeArrowAnimationPanel";
 import { DatabaseERDModal } from "./DatabaseERDModal";
+import { useTheme } from "../providers/ThemeProvider";
 
 // Dynamically import Excalidraw to bypass SSR
 const Excalidraw = dynamic(
@@ -17,9 +19,9 @@ const Excalidraw = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 text-slate-400 gap-3">
-        <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm font-medium">Loading canvas workspace...</p>
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#F4F3EF] dark:bg-[#141312] text-zinc-500 gap-3">
+        <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+        <p className="text-xs font-mono">Loading canvas workspace...</p>
       </div>
     ),
   }
@@ -82,9 +84,81 @@ export default function ExcalidrawWrapper({
   canEdit = true,
   isPublicAccess = false,
 }: ExcalidrawWrapperProps) {
+  const { theme: appTheme } = useTheme();
   const [saveStatus, setSaveStatus] = useState<SaveStatus>("saved");
   const [excalidrawApi, setExcalidrawApi] = useState<any>(null);
   const [showERDModal, setShowERDModal] = useState(false);
+  const [globalLibraryItems, setGlobalLibraryItems] = useState<any[]>([]);
+
+  const injectedHashRef = useRef<string>("");
+
+  const injectLibraries = useCallback((api: any, items: any[]) => {
+    if (!api || !Array.isArray(items) || items.length === 0) return;
+    const hash = items.map((i) => i.id).join(",");
+    if (injectedHashRef.current === hash) return;
+    injectedHashRef.current = hash;
+
+    try {
+      api.updateLibrary({
+        libraryItems: items,
+        merge: true,
+        prompt: false,
+      });
+    } catch (err) {
+      console.warn("Failed to inject libraries via updateLibrary:", err);
+    }
+  }, []);
+
+  // Preload global icon and architecture libraries
+  useEffect(() => {
+    let isMounted = true;
+    fetch("/api/libraries")
+      .then((res) => res.json())
+      .then((data) => {
+        if (isMounted && data.success && Array.isArray(data.allLibraryItems)) {
+          setGlobalLibraryItems(data.allLibraryItems);
+          if (excalidrawApi && data.allLibraryItems.length > 0) {
+            injectLibraries(excalidrawApi, data.allLibraryItems);
+          }
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to fetch global libraries:", err);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [excalidrawApi, injectLibraries]);
+
+  // Handler for setting Excalidraw API and injecting libraries
+  const handleExcalidrawApi = useCallback(
+    (api: any) => {
+      setExcalidrawApi(api);
+      if (globalLibraryItems.length > 0) {
+        injectLibraries(api, globalLibraryItems);
+      }
+    },
+    [globalLibraryItems, injectLibraries]
+  );
+
+  // Toggle Excalidraw native Library drawer
+  const handleOpenLibraries = useCallback(() => {
+    if (!excalidrawApi) return;
+    try {
+      if (typeof excalidrawApi.toggleSidebar === "function") {
+        excalidrawApi.toggleSidebar({ name: "default", tab: "library" });
+      } else if (typeof excalidrawApi.updateLibrary === "function") {
+        excalidrawApi.updateLibrary({
+          libraryItems: globalLibraryItems,
+          merge: true,
+          openLibraryMenu: true,
+        });
+      }
+    } catch (err) {
+      console.warn("Could not toggle native library sidebar:", err);
+    }
+  }, [excalidrawApi, globalLibraryItems]);
 
   // Parse and sanitize initial data once
   const initialData = useMemo(() => {
@@ -142,8 +216,13 @@ export default function ExcalidrawWrapper({
       }
     }
 
-    return { elements, appState, files };
-  }, [board.elements, board.appState, board.files]);
+    return {
+      elements,
+      appState,
+      files,
+      libraryItems: globalLibraryItems.length > 0 ? globalLibraryItems : undefined,
+    };
+  }, [board.elements, board.appState, board.files, globalLibraryItems]);
 
   // Keep track of last saved signature and pending data
   const lastSavedSignatureRef = useRef<string>(
@@ -354,8 +433,28 @@ export default function ExcalidrawWrapper({
     }
   };
 
+  // Handle direct scene import from file into active canvas
+  const handleImportScene = useCallback(
+    (newElements: any[], newAppState?: any, newFiles?: any) => {
+      if (!excalidrawApi) return;
+      try {
+        excalidrawApi.updateScene({
+          elements: newElements,
+          appState: newAppState ? cleanAppStateForStorage(newAppState) : undefined,
+          commitToHistory: true,
+        });
+        if (newFiles && typeof excalidrawApi.addFiles === "function") {
+          excalidrawApi.addFiles(Object.values(newFiles));
+        }
+      } catch (err) {
+        console.error("Failed to import scene:", err);
+      }
+    },
+    [excalidrawApi]
+  );
+
   return (
-    <div className="h-screen w-screen flex flex-col bg-slate-950 overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-[#F4F3EF] dark:bg-[#141312] overflow-hidden">
       <CanvasHeader
         board={board}
         saveStatus={saveStatus}
@@ -363,14 +462,16 @@ export default function ExcalidrawWrapper({
         userRole={currentUserRole}
         onExport={handleExport}
         onOpenERDModal={() => setShowERDModal(true)}
+        onOpenLibraries={handleOpenLibraries}
+        onImportScene={handleImportScene}
       />
-      <div className="flex-1 w-full h-[calc(100vh-3.5rem)] relative">
+      <div className="excalidraw-warm-graphite flex-1 w-full h-[calc(100vh-3rem)] relative">
         <Excalidraw
-          excalidrawAPI={(api) => setExcalidrawApi(api)}
+          excalidrawAPI={handleExcalidrawApi}
           initialData={initialData}
           onChange={handleCanvasChange}
           viewModeEnabled={!canEdit}
-          theme="dark"
+          theme={appTheme}
           langCode="en"
           UIOptions={{
             canvasActions: {

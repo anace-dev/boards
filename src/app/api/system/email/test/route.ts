@@ -52,10 +52,12 @@ export async function POST(req: Request) {
 
     const result = await sendEmail({
       to: targetEmail,
-      subject: "🧪 SMTP Connection Test - ExcaliSpace",
+      subject: "SMTP Connection Test - ExcaliSpace",
       html: testHtml,
       text: "ExcaliSpace SMTP connection test successful!",
       customConfig,
+      eventType: "SMTP_TEST",
+      bypassToggle: true,
     });
 
     if (!result.success) {

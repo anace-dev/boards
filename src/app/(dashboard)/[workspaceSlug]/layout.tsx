@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { WorkspaceSidebar } from "@/components/layout/WorkspaceSidebar";
+import { DashboardAppShell } from "@/components/layout/DashboardAppShell";
 import { FolderNode } from "@/components/dashboard/FolderTree";
 
 interface LayoutProps {
@@ -20,7 +20,6 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  // Find workspace by slug
   const workspace = await db.workspace.findUnique({
     where: { slug: params.workspaceSlug },
     include: {
@@ -31,7 +30,6 @@ export default async function DashboardLayout({
   });
 
   if (!workspace || workspace.members.length === 0) {
-    // If not found or not a member, check if user has other workspaces
     const firstMembership = await db.workspaceMember.findFirst({
       where: { userId: user.id },
       include: { workspace: true },
@@ -46,7 +44,6 @@ export default async function DashboardLayout({
 
   const userRole = workspace.members[0].role;
 
-  // Get all user's workspaces for the switcher
   const allMemberships = await db.workspaceMember.findMany({
     where: { userId: user.id },
     include: { workspace: true },
@@ -60,7 +57,6 @@ export default async function DashboardLayout({
     role: m.role,
   }));
 
-  // Get all folders in workspace and organize hierarchically
   const allFolders = await db.folder.findMany({
     where: { workspaceId: workspace.id },
     include: {
@@ -71,7 +67,6 @@ export default async function DashboardLayout({
     orderBy: { name: "asc" },
   });
 
-  // Build tree
   const folderMap = new Map<string, FolderNode>();
   allFolders.forEach((f) => {
     folderMap.set(f.id, { ...f, children: [] });
@@ -87,21 +82,39 @@ export default async function DashboardLayout({
     }
   });
 
+  const flatFolders = allFolders.map((f) => ({ id: f.id, name: f.name }));
+
+  const workspaceBoards = await db.board.findMany({
+    where: { workspaceId: workspace.id },
+    select: {
+      id: true,
+      title: true,
+      folder: { select: { name: true } },
+    },
+    orderBy: { updatedAt: "desc" },
+    take: 50,
+  });
+
+  const boardsForSearch = workspaceBoards.map((b) => ({
+    id: b.id,
+    title: b.title,
+    folderName: b.folder?.name || null,
+  }));
+
   return (
-    <div className="flex h-screen w-full bg-slate-950 overflow-hidden text-slate-100">
-      <WorkspaceSidebar
-        currentWorkspace={{
-          id: workspace.id,
-          name: workspace.name,
-          slug: workspace.slug,
-        }}
-        workspaces={workspaces}
-        folders={rootFolders}
-        userRole={userRole}
-      />
-      <main className="flex-1 flex flex-col min-w-0 bg-slate-900/60 overflow-y-auto">
-        {children}
-      </main>
-    </div>
+    <DashboardAppShell
+      currentWorkspace={{
+        id: workspace.id,
+        name: workspace.name,
+        slug: workspace.slug,
+      }}
+      workspaces={workspaces}
+      folders={rootFolders}
+      flatFolders={flatFolders}
+      boardsForSearch={boardsForSearch}
+      userRole={userRole}
+    >
+      {children}
+    </DashboardAppShell>
   );
 }
