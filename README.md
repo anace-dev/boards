@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="public/icon.svg" alt="boards_ by anace.dev icon" width="72" height="72" />
+
 # `boards_` by anace.dev
 
 ### Self-Hosted Engineering Canvas Workspace, Database ERD Modeler & Real-Time Flow Diagrams powered by Excalidraw.

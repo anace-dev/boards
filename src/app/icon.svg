@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <!-- Warm Graphite rounded tile -->
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#141312" stroke="#2B2A27" stroke-width="2" />
+
+  <!-- Orthogonal flow connectors -->
+  <path
+    d="M30 20 H43 V27"
+    stroke="#EC6E34"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M21 27 V38"
+    stroke="#78746C"
+    stroke-width="2.5"
+    stroke-linecap="round"
+  />
+
+  <!-- Hero node (Burnt Orange) -->
+  <rect x="12" y="13" width="18" height="14" rx="2.5" fill="#EC6E34" />
+
+  <!-- Secondary canvas node (Warm Off-White) -->
+  <rect x="34" y="27" width="18" height="14" rx="2.5" fill="#ECEAE4" />
+
+  <!-- Tertiary node (Muted Graphite) -->
+  <rect x="12" y="38" width="18" height="11" rx="2.5" fill="#78746C" />
+
+  <!-- Signature boards_ underscore bar -->
+  <rect x="34" y="45" width="18" height="4" rx="1.5" fill="#EC6E34" />
+</svg>
