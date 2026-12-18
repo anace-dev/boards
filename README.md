@@ -1,10 +1,14 @@
 <div align="center">
 
-<img src="public/icon.svg" alt="boards_ by anace.dev icon" width="72" height="72" />
+<p align="center">
+  <a href="https://github.com/anace-dev/boards">
+    <img src="public/icon.svg" alt="boards_ by anace.dev" width="88" height="88" />
+  </a>
+</p>
 
 # `boards_` by anace.dev
 
-### Self-Hosted Engineering Canvas Workspace, Database ERD Modeler & Real-Time Flow Diagrams powered by Excalidraw.
+**Self-Hosted Engineering Canvas Workspace, Database ERD Modeler & Real-Time Flow Diagrams powered by Excalidraw.**
 
 [![GitHub Repo](https://img.shields.io/badge/GitHub-anace--dev%2Fboards-141312?logo=github&logoColor=white)](https://github.com/anace-dev/boards)
 [![License: MIT](https://img.shields.io/badge/License-MIT-C2410C.svg)](https://opensource.org/licenses/MIT)
@@ -250,11 +254,14 @@ cat backup.sql | docker exec -i excalispace-db psql -U postgres -d excalispace
 │   ├── Dockerfile                      # Multi-stage Alpine + Next.js standalone build
 │   └── entrypoint.sh                   # DB wait & automatic Prisma schema push
 ├── docs/screenshots/                   # Visual showcase screenshots
+├── public/
+│   └── icon.svg                        # Warm Graphite boards_ SVG app icon
 ├── prisma/
 │   ├── schema.prisma                   # Users, Workspaces, Folders, Boards, SystemSetting
-│   └── seed.js                         # Optional database seeder
+│   └── seed.js                         # Reusable sample test dataset seeder
 ├── src/
 │   ├── app/
+│   │   ├── icon.svg                    # Next.js App Router favicon
 │   │   ├── (auth)/                     # Warm Graphite Login & Register (with dynamic OAuth)
 │   │   ├── (dashboard)/                # Full-width Workspaces & Folders
 │   │   ├── api/                        # NextAuth (dynamic), GitHub repos/sync, Brand, Setup, System
