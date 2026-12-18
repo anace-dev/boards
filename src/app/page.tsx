@@ -18,6 +18,15 @@ export default async function HomePage() {
     redirect("/login");
   }
 
+  // Guard against stale JWT session cookies (e.g., after DB reset or user deletion)
+  const dbUser = await db.user.findUnique({
+    where: { id: user.id },
+    select: { id: true },
+  });
+  if (!dbUser) {
+    redirect("/login");
+  }
+
   // Find user's first workspace or one they are a member of
   const membership = await db.workspaceMember.findFirst({
     where: { userId: user.id },
