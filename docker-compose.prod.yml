@@ -1,10 +1,10 @@
-# Production Docker Compose for ExcaliSpace
+# Production Docker Compose for boards_ by anace.dev
 # Run with: docker compose -f docker-compose.prod.yml up -d
 
 services:
   app:
-    container_name: excalispace-app
-    image: rodrigodanieli/excalispace:latest
+    container_name: boards-app
+    image: anacedev/boards:latest
     restart: unless-stopped
     ports:
       - "${APP_PORT:-3001}:3000"

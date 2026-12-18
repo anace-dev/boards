@@ -10,6 +10,7 @@
 
 **Self-Hosted Engineering Canvas Workspace, Database ERD Modeler & Real-Time Flow Diagrams powered by Excalidraw.**
 
+[![Docker Hub](https://img.shields.io/badge/Docker%20Hub-anacedev%2Fboards-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/anacedev/boards)
 [![GitHub Repo](https://img.shields.io/badge/GitHub-anace--dev%2Fboards-141312?logo=github&logoColor=white)](https://github.com/anace-dev/boards)
 [![License: MIT](https://img.shields.io/badge/License-MIT-C2410C.svg)](https://opensource.org/licenses/MIT)
 [![Next.js 14](https://img.shields.io/badge/Next.js-14.2-black?logo=next.js&logoColor=white)](https://nextjs.org/)
@@ -117,7 +118,23 @@
 
 ## 🚀 Quick Start with Docker
 
-Deploy `boards_ by anace.dev` in under a minute using Docker Compose:
+### Option A: All-in-One Container (Recommended — 1 command, embedded PostgreSQL 16)
+
+Run `boards_ by anace.dev` with a single container — no external database required. All database files, uploads, and session keys persist cleanly in `/data`:
+
+```bash
+docker run -d \
+  --name boards \
+  --restart unless-stopped \
+  -p 3001:3000 \
+  -v boards_data:/data \
+  -e NEXTAUTH_URL=http://localhost:3001 \
+  anacedev/boards:latest
+```
+
+> **Tip:** Pass `-e AUTO_SEED=true` to pre-populate sample workspaces, folders, and boards (`admin@anace.dev` / `password123`), or pass `-e DATABASE_URL=...` to connect to an external PostgreSQL instance instead of the embedded one.
+
+### Option B: Docker Compose (Build from Source)
 
 ```bash
 # 1. Clone the repository
@@ -132,8 +149,6 @@ docker compose up -d --build
 ```
 
 Open [http://localhost:3001](http://localhost:3001) in your browser — on first run you will be guided through the **First-Run Setup Wizard (`/setup`)**.
-
-*(Database schema synchronization runs automatically on container startup via `docker/entrypoint.sh`.)*
 
 ---
 
