@@ -6,8 +6,9 @@ import { pushFileToGitHub } from "@/lib/github";
 
 export async function POST(
   req: Request,
-  { params }: { params: { boardId: string } }
+  context: { params: Promise<{ boardId: string }> }
 ) {
+  const params = await context.params;
   const user = await getCurrentUser();
   if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

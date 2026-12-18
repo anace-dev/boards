@@ -7,18 +7,19 @@ import { CreateBoardModal } from "@/components/dashboard/CreateBoardModal";
 import { Folder as FolderIcon, Layout, Layers } from "lucide-react";
 
 interface FolderPageProps {
-  params: {
+  params: Promise<{
     workspaceSlug: string;
     folderId: string;
-  };
+  }>;
 }
 
 export default async function FolderPage({ params }: FolderPageProps) {
+  const { workspaceSlug, folderId } = await params;
   const user = await getCurrentUser();
   if (!user?.id) redirect("/login");
 
   const workspace = await db.workspace.findUnique({
-    where: { slug: params.workspaceSlug },
+    where: { slug: workspaceSlug },
     include: {
       members: { where: { userId: user.id } },
     },
@@ -32,7 +33,7 @@ export default async function FolderPage({ params }: FolderPageProps) {
   const canEdit = userRole !== "VIEWER";
 
   const folder = await db.folder.findUnique({
-    where: { id: params.folderId },
+    where: { id: folderId },
     include: {
       parent: true,
       children: {

@@ -21,8 +21,9 @@ async function getWorkspaceAndMember(workspaceId: string, userId: string) {
 // GET /api/workspaces/[workspaceId]/github
 export async function GET(
   req: Request,
-  { params }: { params: { workspaceId: string } }
+  context: { params: Promise<{ workspaceId: string }> }
 ) {
+  const params = await context.params;
   const user = await getCurrentUser();
   if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -62,8 +63,9 @@ export async function GET(
 // PATCH /api/workspaces/[workspaceId]/github
 export async function PATCH(
   req: Request,
-  { params }: { params: { workspaceId: string } }
+  context: { params: Promise<{ workspaceId: string }> }
 ) {
+  const params = await context.params;
   const user = await getCurrentUser();
   if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -149,8 +151,9 @@ export async function PATCH(
 // DELETE /api/workspaces/[workspaceId]/github
 export async function DELETE(
   req: Request,
-  { params }: { params: { workspaceId: string } }
+  context: { params: Promise<{ workspaceId: string }> }
 ) {
+  const params = await context.params;
   const user = await getCurrentUser();
   if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

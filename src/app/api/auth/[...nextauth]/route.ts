@@ -6,10 +6,11 @@ export const dynamic = "force-dynamic";
 
 async function handleAuth(
   req: NextRequest,
-  context: { params: { nextauth: string[] } }
+  context: { params: Promise<{ nextauth: string[] }> }
 ) {
+  const params = await context.params;
   const options = await getAuthOptions();
-  return NextAuth(req, context, options);
+  return NextAuth(req, { params }, options);
 }
 
 export { handleAuth as GET, handleAuth as POST };

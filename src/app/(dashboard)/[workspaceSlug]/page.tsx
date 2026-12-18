@@ -9,17 +9,18 @@ import { WorkspaceHeaderActions } from "@/components/dashboard/WorkspaceHeaderAc
 import { Folder as FolderIcon, Layout, Layers } from "lucide-react";
 
 interface PageProps {
-  params: {
+  params: Promise<{
     workspaceSlug: string;
-  };
+  }>;
 }
 
 export default async function WorkspaceDashboardPage({ params }: PageProps) {
+  const { workspaceSlug } = await params;
   const user = await getCurrentUser();
   if (!user?.id) redirect("/login");
 
   const workspace = await db.workspace.findUnique({
-    where: { slug: params.workspaceSlug },
+    where: { slug: workspaceSlug },
     include: {
       members: { where: { userId: user.id } },
     },

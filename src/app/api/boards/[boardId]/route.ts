@@ -4,8 +4,9 @@ import { db } from "@/lib/db";
 
 export async function GET(
   req: Request,
-  { params }: { params: { boardId: string } }
+  context: { params: Promise<{ boardId: string }> }
 ) {
+  const params = await context.params;
   const user = await getCurrentUser();
 
   const board = await db.board.findUnique({
@@ -87,8 +88,9 @@ function cleanAppState(appState: any) {
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { boardId: string } }
+  context: { params: Promise<{ boardId: string }> }
 ) {
+  const params = await context.params;
   const user = await getCurrentUser();
 
   const board = await db.board.findUnique({
@@ -180,8 +182,9 @@ export const POST = PATCH;
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { boardId: string } }
+  context: { params: Promise<{ boardId: string }> }
 ) {
+  const params = await context.params;
   const user = await getCurrentUser();
   if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

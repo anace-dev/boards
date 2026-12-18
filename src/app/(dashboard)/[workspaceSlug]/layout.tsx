@@ -6,22 +6,23 @@ import { FolderNode } from "@/components/dashboard/FolderTree";
 
 interface LayoutProps {
   children: React.ReactNode;
-  params: {
+  params: Promise<{
     workspaceSlug: string;
-  };
+  }>;
 }
 
 export default async function DashboardLayout({
   children,
   params,
 }: LayoutProps) {
+  const { workspaceSlug } = await params;
   const user = await getCurrentUser();
   if (!user || !user.email) {
     redirect("/login");
   }
 
   const workspace = await db.workspace.findUnique({
-    where: { slug: params.workspaceSlug },
+    where: { slug: workspaceSlug },
     include: {
       members: {
         where: { userId: user.id },

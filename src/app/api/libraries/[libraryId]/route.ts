@@ -26,8 +26,9 @@ async function requireAdmin() {
  */
 export async function PATCH(
   req: Request,
-  { params }: { params: { libraryId: string } }
+  context: { params: Promise<{ libraryId: string }> }
 ) {
+  const params = await context.params;
   const auth = await requireAdmin();
   if ("error" in auth) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
@@ -86,8 +87,9 @@ export async function PATCH(
  */
 export async function DELETE(
   req: Request,
-  { params }: { params: { libraryId: string } }
+  context: { params: Promise<{ libraryId: string }> }
 ) {
+  const params = await context.params;
   const auth = await requireAdmin();
   if ("error" in auth) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });

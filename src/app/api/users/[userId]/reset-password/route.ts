@@ -5,8 +5,9 @@ import { sendPasswordResetEmail } from "@/lib/email";
 
 export async function POST(
   req: Request,
-  { params }: { params: { userId: string } }
+  context: { params: Promise<{ userId: string }> }
 ) {
+  const params = await context.params;
   const currentUser = await getCurrentUser();
   if (!currentUser?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -4,16 +4,17 @@ import { db } from "@/lib/db";
 import ExcalidrawWrapper from "@/components/canvas/ExcalidrawWrapper";
 
 interface BoardPageProps {
-  params: {
+  params: Promise<{
     boardId: string;
-  };
+  }>;
 }
 
 export default async function BoardPage({ params }: BoardPageProps) {
+  const { boardId } = await params;
   const user = await getCurrentUser();
 
   const board = await db.board.findUnique({
-    where: { id: params.boardId },
+    where: { id: boardId },
     include: {
       workspace: true,
       folder: true,
@@ -43,7 +44,7 @@ export default async function BoardPage({ params }: BoardPageProps) {
       );
     }
     // If not public, redirect to login
-    redirect(`/login?callbackUrl=/board/${params.boardId}`);
+    redirect(`/login?callbackUrl=/board/${boardId}`);
   }
 
   // Check 2: Workspace Membership

@@ -13,7 +13,7 @@
 [![Docker Hub](https://img.shields.io/badge/Docker%20Hub-anacedev%2Fboards-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/r/anacedev/boards)
 [![GitHub Repo](https://img.shields.io/badge/GitHub-anace--dev%2Fboards-141312?logo=github&logoColor=white)](https://github.com/anace-dev/boards)
 [![License: MIT](https://img.shields.io/badge/License-MIT-C2410C.svg)](https://opensource.org/licenses/MIT)
-[![Next.js 14](https://img.shields.io/badge/Next.js-14.2-black?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15.5-black?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![Excalidraw](https://img.shields.io/badge/@excalidraw-0.18.1-C2410C?logo=excalidraw&logoColor=white)](https://excalidraw.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Prisma ORM](https://img.shields.io/badge/Prisma-5.21-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)

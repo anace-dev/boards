@@ -4,8 +4,9 @@ import { db } from "@/lib/db";
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { userId: string } }
+  context: { params: Promise<{ userId: string }> }
 ) {
+  const params = await context.params;
   const currentUser = await getCurrentUser();
   if (!currentUser?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -36,8 +37,9 @@ export async function DELETE(
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { userId: string } }
+  context: { params: Promise<{ userId: string }> }
 ) {
+  const params = await context.params;
   const currentUser = await getCurrentUser();
   if (!currentUser?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -7,8 +7,9 @@ import { Role } from "@prisma/client";
 // GET /api/workspaces/[workspaceId]/members
 export async function GET(
   req: Request,
-  { params }: { params: { workspaceId: string } }
+  context: { params: Promise<{ workspaceId: string }> }
 ) {
+  const params = await context.params;
   const currentUser = await getCurrentUser();
   if (!currentUser?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -49,8 +50,9 @@ export async function GET(
 // POST /api/workspaces/[workspaceId]/members - Invite / Add member to workspace
 export async function POST(
   req: Request,
-  { params }: { params: { workspaceId: string } }
+  context: { params: Promise<{ workspaceId: string }> }
 ) {
+  const params = await context.params;
   const currentUser = await getCurrentUser();
   if (!currentUser?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

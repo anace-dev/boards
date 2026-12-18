@@ -7,8 +7,9 @@ import { Role } from "@prisma/client";
 // GET /api/boards/[boardId]/share - Get sharing settings & collaborator list
 export async function GET(
   req: Request,
-  { params }: { params: { boardId: string } }
+  context: { params: Promise<{ boardId: string }> }
 ) {
+  const params = await context.params;
   const currentUser = await getCurrentUser();
   if (!currentUser?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -60,8 +61,9 @@ export async function GET(
 // PATCH /api/boards/[boardId]/share - Toggle public access and default role
 export async function PATCH(
   req: Request,
-  { params }: { params: { boardId: string } }
+  context: { params: Promise<{ boardId: string }> }
 ) {
+  const params = await context.params;
   const currentUser = await getCurrentUser();
   if (!currentUser?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -117,8 +119,9 @@ export async function PATCH(
 // POST /api/boards/[boardId]/share - Share board with a specific email
 export async function POST(
   req: Request,
-  { params }: { params: { boardId: string } }
+  context: { params: Promise<{ boardId: string }> }
 ) {
+  const params = await context.params;
   const currentUser = await getCurrentUser();
   if (!currentUser?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

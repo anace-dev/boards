@@ -5,8 +5,9 @@ import { Role } from "@prisma/client";
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { workspaceId: string; memberId: string } }
+  context: { params: Promise<{ workspaceId: string; memberId: string }> }
 ) {
+  const params = await context.params;
   const currentUser = await getCurrentUser();
   if (!currentUser?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -47,8 +48,9 @@ export async function PATCH(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { workspaceId: string; memberId: string } }
+  context: { params: Promise<{ workspaceId: string; memberId: string }> }
 ) {
+  const params = await context.params;
   const currentUser = await getCurrentUser();
   if (!currentUser?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

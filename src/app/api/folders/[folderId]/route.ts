@@ -4,8 +4,9 @@ import { db } from "@/lib/db";
 
 export async function GET(
   req: Request,
-  { params }: { params: { folderId: string } }
+  context: { params: Promise<{ folderId: string }> }
 ) {
+  const params = await context.params;
   const user = await getCurrentUser();
   if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -58,8 +59,9 @@ export async function GET(
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { folderId: string } }
+  context: { params: Promise<{ folderId: string }> }
 ) {
+  const params = await context.params;
   const user = await getCurrentUser();
   if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -104,8 +106,9 @@ export async function PATCH(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { folderId: string } }
+  context: { params: Promise<{ folderId: string }> }
 ) {
+  const params = await context.params;
   const user = await getCurrentUser();
   if (!user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
