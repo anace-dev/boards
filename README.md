@@ -18,126 +18,100 @@
 [![Prisma ORM](https://img.shields.io/badge/Prisma-5.21-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-[Quick Start](#-quick-start-with-docker) • [Visual Showcase](#-visual-showcase) • [Key Features](#-key-features) • [Environment Variables](#-environment-variables) • [Production Deployment](#-production-deployment-guide)
+[Features](#-features) • [Preview](#-preview) • [Quick Start](#-quick-start-with-docker) • [Environment Variables](#-environment-variables) • [Deployment](#-production-deployment-guide)
 
 </div>
 
 ---
 
-## 📸 Visual Showcase
+## ✨ Why `boards_`?
+
+`boards_` wraps **Excalidraw (`@excalidraw/excalidraw`)** in a fast, self-hosted engineering workspace built with PostgreSQL, Prisma, and Next.js 14 — designed with the **Warm Graphite** utilitarian/editorial interface so your diagrams, architecture docs, database ERDs, and GitHub repositories live together under one clean roof.
+
+| Area | What you get out of the box |
+|---|---|
+| **Canvas Engine** | Full Excalidraw 0.18 editor restyled in Warm Graphite, debounced PostgreSQL auto-save (1.6s), PNG/SVG/JSON export |
+| **Engineering Diagrams** | 60fps Animated Flow Arrows, Native Database ERD Modeler (Visual + SQL DDL / Prisma importer), Global `.excalidrawlib` icon packs |
+| **Organization & Access** | Multi-tenant Workspaces, nested Folders, `Ctrl/Cmd + K` Command Palette, 4-tier RBAC (`OWNER`, `ADMIN`, `EDITOR`, `VIEWER`), public share links |
+| **Auth & GitHub Sync** | Dynamic **GitHub & Google OAuth** configured live in `/setup` or Admin Settings (zero restarts), plus **token-less Workspace ↔ GitHub repo sync** |
+| **Customization** | Zero-FOUC Light/Dark mode, 6 dynamic **Profile Accent Theme Colors** (synced into Excalidraw), and live **Admin Platform Branding** |
+| **Operations** | 4-step First-Run Setup Wizard (`/setup`), built-in SMTP & Notification Center, storage & workspace governance, 1-command Docker Compose deploy |
+
+---
+
+## 📸 Preview
 
 <div align="center">
 
-### 1. Warm Graphite Sign-In with GitHub & Google OAuth
-*Clean, zero-FOUC Warm Graphite authentication with optional GitHub and Google OAuth buttons enabled dynamically from Admin Settings.*
-
-![boards_ by anace.dev Sign-In](docs/screenshots/login.png)
-
----
-
-### 2. Full-Width Workspaces, Folders & Canvas Boards
-*Hierarchical navigation tree with multi-tenant workspaces, folder nesting, `Ctrl/Cmd + K` command palette, and responsive full-width board grids.*
-
+### Full-Width Workspace, Folders & Boards
 ![Workspaces & Dashboard](docs/screenshots/dashboard.png)
 
----
-
-### 3. Warm Graphite Excalidraw Engine & Dynamic Accent Theme
-*Excalidraw 0.18 restyled with Warm Graphite neutrals, `1px` hairline borders, compact radii, `IBM Plex` typography, and live synchronization with each user's Profile Accent Theme Color.*
-
+### Warm Graphite Excalidraw Engine & Animated Architecture Flows
 ![Canvas Board](docs/screenshots/canvas-board.png)
 
----
-
-### 4. Native Animated Data Flow Arrows
-*Integrated directly into Excalidraw's native Arrow properties menu with real-time 60fps dash-offset animation, forward/reverse direction, and speed tuning.*
-
-![Native Animated Flow Arrow](docs/screenshots/animated-flow-arrow.png)
-
----
-
-### 5. Native Database ERD Modeler & DDL / Prisma Importer
-*Design relational entities with primary/foreign keys, import raw SQL DDL or Prisma schemas, or insert pre-built architectural templates directly onto the canvas.*
-
-![Database ERD Modeler](docs/screenshots/database-erd-modal.png)
-
----
-
-### 6. Global Icon & Architecture Libraries in Excalidraw
-*Preload curated and custom `.excalidrawlib` icon packages globally across all workspaces and boards.*
-
-![Global Libraries in Excalidraw](docs/screenshots/canvas-global-libraries-drawer.png)
-
----
-
-### 7. Token-less Workspace ↔ GitHub Repository Sync (via GitHub OAuth)
-*Link any workspace directly to a GitHub repository using your authenticated GitHub OAuth session—no Personal Access Token required. Pick repositories from a searchable dropdown and commit/pull `.excalidraw` files with 1 click.*
-
-![Workspace GitHub Integration](docs/screenshots/workspace-github-modal.png)
-
----
-
-### 8. Profile Preferences & Dynamic System Accent Color
-*Switch between 6 curated Warm Graphite accent palettes (`Burnt Orange`, `Warm Amber`, `Forest Green`, `Graphite`, `Crimson`, `Copper`) with instant live preview across the entire app and Excalidraw canvas.*
-
-![Profile Preferences & Accent Color](docs/screenshots/settings-profile.png)
-
----
-
-### 9. Customizable Platform Branding & OAuth Administration
-*Customize the platform wordmark (`boards_`), attribution suffix (`by anace.dev`), and tagline live from Admin Settings, alongside zero-restart GitHub & Google OAuth configuration.*
-
-![Platform Branding Settings](docs/screenshots/settings-branding.png)
-
----
-
-### 10. Board Import, Governance & Transactional Email (SMTP)
-*Restore `.excalidraw` / `.json` boards, monitor workspaces and storage usage, and dispatch transactional emails via built-in SMTP and Notification Center.*
-
-![Import Canvas Board](docs/screenshots/import-board-modal.png)
+### Dynamic Profile Accent Theme Color & Live Admin Branding
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/settings-profile.png" alt="Profile Accent Theme Color" /></td>
+    <td width="50%"><img src="docs/screenshots/settings-branding.png" alt="Platform Branding Settings" /></td>
+  </tr>
+</table>
 
 </div>
 
 ---
 
-## 🌟 Key Features
+## 🌟 Features
 
-### 🎨 1. Warm Graphite UI & Custom Excalidraw Theme
+### 🎨 Warm Graphite UI & Custom Excalidraw Theme
 * **Utilitarian / Editorial Design System:** Warm graphite neutrals (`#F4F3EF` / `#FFFFFF` light, `#141312` / `#1C1B19` dark), `1px` hairline borders over heavy shadows, compact radii (`2px`–`4px`), and `IBM Plex Sans` + `IBM Plex Mono` typography.
-* **Zero-FOUC Theme & Accent Sync:** Synchronous `<head>` initialization script prevents light/dark or accent color flashes on reload.
-* **Dynamic Profile Accent Theme Color:** Choose from 6 calibrated palettes in `/settings` — updates the dashboard, modals, focus rings, and Excalidraw's active tools/sliders simultaneously.
-* **Full-Width Layout & Command Palette (`Ctrl/Cmd + K`):** Edge-to-edge workspace layout with fast keyboard navigation across boards, folders, and actions.
+* **Custom Excalidraw CSS Layer:** Restyles Excalidraw's toolbars, property panels, sliders, modals, and zoom/undo controls while preserving 100% of native shortcuts and accessibility.
+* **Zero-FOUC Theme & Dynamic Accent:** Synchronous `<head>` script prevents theme or accent flashes on reload. Users choose from 6 calibrated palettes (`Burnt Orange`, `Warm Amber`, `Forest Green`, `Graphite`, `Crimson`, `Copper`) in `/settings` — updating both the platform UI and Excalidraw's active tools/sliders in real time.
+* **Full-Width Workspace & Command Palette:** Edge-to-edge responsive layout (up to 5 board columns on wide screens) and instant `Ctrl/Cmd + K` navigation across boards, folders, workspaces, and actions.
 
-### 🔐 2. Dynamic GitHub & Google OAuth (SSO)
-* **Zero-Restart Admin Configuration:** Enable and configure **GitHub OAuth** and **Google OAuth** Client ID / Client Secret either during the **First-Run Setup Wizard (`/setup`)** or anytime under **Admin Settings → OAuth & SSO** (with `.env` fallback).
-* **Smart Account Linking:** Existing users can link their GitHub account without losing workspaces; new users signing in via GitHub or Google are automatically provisioned with a personal workspace.
-* **Dynamic Login Page:** Sign-in buttons for GitHub and Google appear automatically only when enabled by an administrator.
+### 🔐 Dynamic GitHub & Google OAuth (Zero-Restart SSO)
+* **Admin & Setup Configuration:** Enable and configure **GitHub OAuth** and **Google OAuth** Client ID / Client Secret during First-Run Setup (`/setup`) or anytime under **Admin Settings → OAuth & SSO** (with `.env` fallback).
+* **Instant Activation:** NextAuth loads active OAuth providers dynamically from PostgreSQL on each request — no container restart needed.
+* **Smart Account Linking:** Existing users can link their GitHub account without losing workspaces; first-time OAuth users are automatically provisioned with a personal workspace.
+* **Adaptive Login Page:** *Continue with GitHub* and *Continue with Google* buttons appear on `/login` only when enabled by an administrator.
 
-### 🐙 3. Token-less Workspace ↔ GitHub Repository Sync
-* **OAuth-Powered Repository Picker:** When GitHub OAuth is enabled, workspace owners/admins connect their GitHub account once and pick any public or private repository from a searchable dropdown (with automatic default branch detection) — **no manual Personal Access Token (PAT) needed**.
-* **Automatic Feature Gating:** When GitHub OAuth is disabled in Admin Settings, workspace GitHub sync and canvas push actions are cleanly deactivated across the UI and APIs.
-* **1-Click Push & Batch Sync:** Commit individual boards from the canvas header or push/pull all workspace boards as native `.excalidraw` files to your configured branch and directory (`diagrams/`).
+### 🐙 Token-less Workspace ↔ GitHub Repository Sync
+* **OAuth-Powered Repository Picker:** Workspace owners/admins connect their GitHub account via OAuth and pick any public or private repository from a searchable dropdown (with automatic default branch detection) — **no Personal Access Token (PAT) required**.
+* **Automatic Feature Gating:** When GitHub OAuth is disabled in Admin Settings, workspace GitHub sync and canvas push buttons are cleanly disabled across the UI and APIs.
+* **1-Click Canvas Push & Batch Sync:** Commit individual boards directly from the canvas header or push/pull all workspace boards as native `.excalidraw` files to your target branch and directory (`diagrams/`).
 
-### ✨ 4. Customizable Platform Branding & First-Run Setup Wizard
-* **Live Admin Branding (`/settings → Branding`):** Customize the wordmark (`boards_`), attribution suffix (`by anace.dev`), and tagline across headers, page titles, login/register screens, and footers with a live preview.
-* **4-Step First-Run Setup (`/setup`):** Guided initialization for Administrator & Initial Workspace, SMTP Email Server (with live test), Notification Center rules, and optional GitHub/Google OAuth.
+### 🔄 Native Animated Flow Arrows
+* **Integrated in Excalidraw's Arrow Sidebar:** Toggle flow animation directly alongside native Arrow Type controls.
+* **Configurable Motion:** Choose *Forward* or *Reverse* direction and speed (`0.5x`, `1.0x`, `2.0x`).
+* **60fps Transparent Overlay:** Hardware-accelerated SVG dash-offset animation that never interferes with dragging, selection, or context menus.
 
-### 🏢 5. Multi-Tenant Workspaces, Folders & RBAC
-* **Hierarchical Organization:** Isolated workspaces (`/workspace-slug`), nested folders, breadcrumbs, and instant board creation/import.
+### 🗄️ Native Database ERD Modeler
+* **Visual Table Builder:** Create tables, fields, SQL data types (`UUID`, `VARCHAR`, `TIMESTAMP`, etc.), and `PK` / `FK` flags.
+* **SQL DDL & Prisma Parser:** Paste `CREATE TABLE` statements or Prisma schema models to generate native Excalidraw entity diagrams instantly.
+* **Starter Templates:** One-click insertion of pre-built schemas (*SaaS RBAC*, *E-Commerce & Orders*, *Auth & Sessions*).
+
+### 📦 Global Icon Libraries, Import & Multi-Format Export
+* **Global `.excalidrawlib` Libraries:** Preload curated Cloud & Software icon packs or upload community libraries in **Admin Settings → Boards & Libraries** so they appear automatically in every board's Library drawer.
+* **Board Import & Scene Restoration:** Drag-and-drop `.excalidraw` or `.json` files in the dashboard or replace an open canvas scene directly.
+* **Export Anywhere:** Download any board as high-resolution **PNG**, vector **SVG**, or native **`.excalidraw`**.
+
+### 🏢 Multi-Tenant Workspaces, RBAC & Public Sharing
+* **Hierarchical Structure:** Isolated workspaces (`/workspace-slug`), nested folders, breadcrumbs, and instant board creation/moving.
 * **Role-Based Access Control:**
+
 | Role | View Boards | Edit Boards | Create Folders / Boards | Delete Folders / Boards | Workspace Admin |
 |:---|:---:|:---:|:---:|:---:|:---:|
 | **OWNER** | ✅ | ✅ | ✅ | ✅ | ✅ |
 | **ADMIN** | ✅ | ✅ | ✅ | ✅ | ❌ |
 | **EDITOR** | ✅ | ✅ | ✅ | ❌ | ❌ |
 | **VIEWER** | ✅ | ❌ | ❌ | ❌ | ❌ |
-* **Public Sharing & Direct Invites:** 1-click public links (read-only or collaborative) and email invitations.
 
-### ⚡ 6. Canvas Engine, Animated Flows, Database ERD & Global Libraries
-* **Debounced Auto-Save (1,600ms):** Persists sanitized Excalidraw JSONB scenes directly to PostgreSQL with PNG, SVG, and `.excalidraw` export.
-* **Native Animated Flow Arrows:** 60fps SVG dash-offset animation overlay integrated directly into Excalidraw's Arrow sidebar with Forward/Reverse direction and speed controls (`0.5x`, `1.0x`, `2.0x`).
-* **Native Database ERD Modeler:** Visual table builder (`PK`/`FK`, SQL types), SQL DDL & Prisma schema parser, and 1-click architecture templates.
-* **Global Icon Libraries:** Preload curated Cloud/Software icon packs or upload community `.excalidrawlib` files globally across all boards.
+* **Public Links & Invites:** Share read-only or collaborative public links with 1 click, or invite specific members by email.
+
+### ✨ Live Admin Branding, First-Run Setup & SMTP Notifications
+* **Customizable Branding (`/settings → Branding`):** Edit the platform wordmark (`boards_`), attribution suffix (`by anace.dev`), and tagline with a live header preview.
+* **4-Step First-Run Setup (`/setup`):** Guided initialization for Administrator & Workspace, SMTP Email Server (with live test), Notification Center rules, and optional GitHub/Google OAuth.
+* **Transactional Email & Governance:** Built-in SMTP dispatcher (Gmail, Outlook, Amazon SES, custom SMTP), notification logs, user management, workspace analytics, and storage monitoring.
 
 ---
 
@@ -157,7 +131,7 @@ cp .env.example .env
 docker compose up -d --build
 ```
 
-Open [http://localhost:3001](http://localhost:3001) in your browser — on first run you will be guided through the **First-Run Setup Wizard (`/setup`)** to create your administrator account, initial workspace, optional SMTP server, and optional GitHub/Google OAuth providers.
+Open [http://localhost:3001](http://localhost:3001) in your browser — on first run you will be guided through the **First-Run Setup Wizard (`/setup`)**.
 
 *(Database schema synchronization runs automatically on container startup via `docker/entrypoint.sh`.)*
 
@@ -185,7 +159,7 @@ npm run dev -- -p 3001
 
 ## 🔐 Environment Variables
 
-Configure your deployment in `.env` (note: SMTP, Notification Center, GitHub/Google OAuth, and Platform Branding can also be configured live in the Admin UI without editing `.env`):
+Configure your deployment in `.env` *(SMTP, Notification Center, GitHub/Google OAuth, and Platform Branding can also be managed live in the Admin UI)*:
 
 | Variable | Description | Default | Production Note |
 |---|---|---|---|
@@ -198,9 +172,9 @@ Configure your deployment in `.env` (note: SMTP, Notification Center, GitHub/Goo
 | `POSTGRES_DB` | PostgreSQL database name | `excalispace` | Database name |
 | `STORAGE_DRIVER` | Asset storage adapter (`local` or `s3`) | `local` | Set `s3` for MinIO or AWS S3 |
 | `STORAGE_LOCAL_PATH` | Storage directory inside container | `/app/public/uploads` | Mounted to Docker volume |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` | Optional SMTP fallback | `""` / `587` | Can be configured directly in `/setup` or `/settings` |
-| `GITHUB_ID` / `GITHUB_SECRET` | Optional GitHub OAuth fallback | `""` | Callback: `<NEXTAUTH_URL>/api/auth/callback/github` (also configurable in Admin UI) |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional Google OAuth fallback | `""` | Callback: `<NEXTAUTH_URL>/api/auth/callback/google` (also configurable in Admin UI) |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD` | Optional SMTP fallback | `""` / `587` | Also configurable in `/setup` or `/settings` |
+| `GITHUB_ID` / `GITHUB_SECRET` | Optional GitHub OAuth fallback | `""` | Callback: `<NEXTAUTH_URL>/api/auth/callback/github` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional Google OAuth fallback | `""` | Callback: `<NEXTAUTH_URL>/api/auth/callback/google` |
 
 ---
 
@@ -245,7 +219,7 @@ cat backup.sql | docker exec -i excalispace-db psql -U postgres -d excalispace
 
 ---
 
-## 🏗️ Architecture & Project Structure
+## 🏗️ Project Structure
 
 ```text
 ├── .github/workflows/
@@ -253,7 +227,7 @@ cat backup.sql | docker exec -i excalispace-db psql -U postgres -d excalispace
 ├── docker/
 │   ├── Dockerfile                      # Multi-stage Alpine + Next.js standalone build
 │   └── entrypoint.sh                   # DB wait & automatic Prisma schema push
-├── docs/screenshots/                   # Visual showcase screenshots
+├── docs/screenshots/                   # Showcase screenshots
 ├── public/
 │   └── icon.svg                        # Warm Graphite boards_ SVG app icon
 ├── prisma/
@@ -277,7 +251,7 @@ cat backup.sql | docker exec -i excalispace-db psql -U postgres -d excalispace
 │   │   └── ui/                         # BrandLogo, CommandPalette (Ctrl+K), ThemeToggle
 │   ├── lib/                            # auth, oauth-config, brand, accent-theme, github, email, ui
 │   └── styles/
-│       └── excalidraw-warm-graphite.css # Level 1 Warm Graphite CSS Variables & Overrides for Excalidraw
+│       └── excalidraw-warm-graphite.css # Warm Graphite CSS Variables & Overrides for Excalidraw
 ├── docker-compose.yml
 ├── docker-compose.prod.yml
 ├── .env.example
