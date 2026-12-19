@@ -274,8 +274,6 @@ cat backup.sql | docker exec -i excalispace-db psql -U postgres -d excalispace
 ## 🏗️ Project Structure
 
 ```text
-├── .github/workflows/
-│   └── docker-publish.yml              # Automated multi-arch Docker CI/CD
 ├── docker/
 │   ├── Dockerfile                      # Multi-stage Alpine + Next.js standalone build
 │   └── entrypoint.sh                   # DB wait & automatic Prisma schema push
